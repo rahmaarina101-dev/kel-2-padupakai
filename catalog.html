@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Lengkap - PaduPakai</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="global.js"></script>
+    <style>
+        .catalog-page {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 20px;
+        }
+        
+        .catalog-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .catalog-filters {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .filter-group {
+            margin-bottom: 20px;
+        }
+        
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+        
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        
+        .product-count {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .product-count span {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        /* Loading indicator */
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #e74c3c;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="LOGO.png" alt="Logo PaduPakai" class="logo-img">
+                <span>PaduPakai</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="catalog.html" class="nav-link">Katalog</a>
+                <a href="mixmatch.html" class="nav-link">Mix & Match</a>
+                <a href="tracking.html" class="nav-link">Tracking</a>
+                <a href="chat.html" class="nav-link">Chat</a>
+                <a href="my-orders.html" class="nav-link">Pesanan</a>
+            </div>
+            
+            <div class="nav-icons">
+                <a href="search.html" class="icon-link">
+                    <i class="fas fa-search"></i>
+                </a>
+                <a href="favorites.html" class="icon-link">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="favorite-count">0</span>
+                </a>
+                <a href="cart.html" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+                <a href="chat.html" class="icon-link">
+                    <i class="fas fa-comments"></i>
+                    <span class="badge" id="chat-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="catalog-page">
+        <div class="catalog-header">
+            <h1>Katalog Produk</h1>
+            <p>Temukan semua koleksi terbaik kami</p>
+        </div>
+        
+        <div class="catalog-filters">
+            <div class="filter-group">
+                <div class="filter-title">Kategori</div>
+                <div class="filter-options" id="category-filters">
+                    <button class="filter-btn active" data-category="all">Semua</button>
+                    <button class="filter-btn" data-category="wanita">Wanita</button>
+                    <button class="filter-btn" data-category="pria">Pria</button>
+                    <button class="filter-btn" data-category="anak">Anak</button>
+                    <button class="filter-btn" data-category="bayi">Bayi</button>
+                </div>
+            </div>
+            
+            <div class="filter-group">
+                <div class="filter-title">Harga</div>
+                <div class="filter-options" id="price-filters">
+                    <button class="filter-btn" data-price="0-100000">Rp 0 - 100rb</button>
+                    <button class="filter-btn" data-price="100000-300000">Rp 100rb - 300rb</button>
+                    <button class="filter-btn" data-price="300000-500000">Rp 300rb - 500rb</button>
+                    <button class="filter-btn" data-price="500000-1000000">> Rp 500rb</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="product-count">
+            Menampilkan <span id="product-count">0</span> produk dari <span id="total-products">0</span> total produk
+        </div>
+        
+        <div class="catalog-grid" id="catalog-products">
+            <!-- Produk akan di-load via JavaScript -->
+        </div>
+    </div>
+
+    <footer>
+    <p>&copy; 2026 PaduPakai. All rights reserved.</p>
+    <div style="margin-top: 10px; font-size: 0.9rem; color: #aaa;">
+        <i class="fab fa-whatsapp"></i> Admin: 0895-6210-54554 | 
+        <i class="fas fa-clock"></i> Buka: Senin-Jumat 09:00-17:00 WIB
+    </div>
+</footer>
+
+    <script>
+        // Data produk dari GLOBAL_PRODUCTS
+        let allProducts = [];
+        let filteredProducts = [];
+        
+        // Inisialisasi produk
+        // Di catalog.html, perbaiki initProducts()
+function initProducts() {
+    console.log('Initializing catalog products...');
+    
+    // Tunggu sebentar untuk pastikan GLOBAL_PRODUCTS loaded
+    setTimeout(() => {
+        if (window.GLOBAL_PRODUCTS && window.GLOBAL_PRODUCTS.catalog) {
+            allProducts = [...window.GLOBAL_PRODUCTS.catalog];
+            
+            // Tambahkan bestSeller jika belum ada
+            if (window.GLOBAL_PRODUCTS.bestSeller) {
+                window.GLOBAL_PRODUCTS.bestSeller.forEach(product => {
+                    const exists = allProducts.some(p => p.id === product.id);
+                    if (!exists) {
+                        allProducts.push(product);
+                    }
+                });
+            }
+            
+            console.log('Total produk yang dimuat:', allProducts.length);
+            console.log('Sample produk:', allProducts.slice(0, 3));
+            
+            // Pastikan semua produk punya category
+            allProducts.forEach(p => {
+                if (!p.category) {
+                    p.category = 'uncategorized';
+                    console.warn(`Product ${p.id} has no category, set to 'uncategorized'`);
+                }
+            });
+            
+            document.getElementById('total-products').textContent = allProducts.length;
+            renderCatalogProducts(allProducts);
+        } else {
+            console.error('GLOBAL_PRODUCTS tidak ditemukan!');
+            showCatalogError();
+        }
+    }, 500);
+}
+
+function showCatalogError() {
+    const container = document.getElementById('catalog-products');
+    container.innerHTML = `
+        <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #e74c3c; margin-bottom: 20px;"></i>
+            <h3>Data produk tidak ditemukan</h3>
+            <p>Silakan refresh halaman atau coba beberapa saat lagi</p>
+            <div style="margin-top: 20px;">
+                <button onclick="location.reload()" class="btn-hero">
+                    <i class="fas fa-redo"></i> Refresh Halaman
+                </button>
+                <button onclick="window.location.href='index.html'" class="btn-hero" style="background: #333; margin-left: 10px;">
+                    <i class="fas fa-home"></i> Kembali ke Beranda
+                </button>
+            </div>
+        </div>
+    `;
+}
+        
+        // Render Catalog Products
+        function renderCatalogProducts(products) {
+            const container = document.getElementById('catalog-products');
+            const countElement = document.getElementById('product-count');
+            
+            if (!container) return;
+            
+            // Tampilkan loading indicator
+            container.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Memuat produk...</p>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                if (products.length === 0) {
+                    container.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                            <i class="fas fa-search" style="font-size: 3rem; color: #ddd; margin-bottom: 20px;"></i>
+                            <h3>Tidak ada produk ditemukan</h3>
+                            <p>Coba filter yang berbeda</p>
+                            <button class="filter-btn active" onclick="resetFilters()" style="margin-top: 15px;">
+                                Tampilkan Semua Produk
+                            </button>
+                        </div>
+                    `;
+                    if (countElement) countElement.textContent = '0';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                
+                products.forEach(product => {
+                    // Pastikan ada nilai default untuk properti yang diperlukan
+                    const productName = product.name || 'Produk Tanpa Nama';
+                    const productPrice = product.price || 0;
+                    const productImage = product.image || 'https://via.placeholder.com/400x500/eee/666?text=Produk';
+                    const productCategory = product.category || 'uncategorized';
+                    const productDescription = product.description || 'Produk berkualitas dari PaduPakai';
+                    
+                    const productCard = `
+                        <div class="product-card" onclick="goToProductDetail(${product.id})">
+                            <img src="${productImage}" 
+                                 alt="${productName}" 
+                                 class="product-img"
+                                 onerror="this.src='https://via.placeholder.com/400x500/eee/666?text=Gambar+Tidak+Tersedia'">
+                            <div class="product-info">
+                                <h3 class="product-name">${productName}</h3>
+                                <p class="product-price">Rp ${productPrice.toLocaleString()}</p>
+                                <p style="color: #666; font-size: 0.9rem; margin-bottom: 10px;">
+                                    <i class="fas fa-tag"></i> 
+                                    <span class="product-category-badge" style="background: ${getCategoryColor(productCategory)}; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">
+                                        ${productCategory.toUpperCase()}
+                                    </span>
+                                </p>
+                                <div class="product-actions">
+                                    <button class="btn-action btn-like" onclick="event.stopPropagation(); addToFavoritesGlobal(${product.id})">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                    <button class="btn-action btn-cart" onclick="event.stopPropagation(); addToCartGlobal(${product.id})">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </button>
+                                    <button class="btn-action btn-buy" onclick="event.stopPropagation(); buyNowGlobal(${product.id})">
+                                        Beli
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.innerHTML += productCard;
+                });
+                
+                if (countElement) countElement.textContent = products.length;
+                
+            }, 300); // Delay kecil untuk efek loading
+        }
+        
+        // Helper function untuk warna kategori
+        function getCategoryColor(category) {
+            const colors = {
+                'wanita': '#e74c3c',
+                'pria': '#3498db',
+                'anak': '#2ecc71',
+                'bayi': '#9b59b6',
+                'uncategorized': '#95a5a6'
+            };
+            return colors[category.toLowerCase()] || '#95a5a6';
+        }
+        
+        // Setup filters
+        function setupFilters() {
+            // Filter kategori
+            const categoryFilters = document.querySelectorAll('#category-filters .filter-btn');
+            categoryFilters.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Update active button di kategori
+                    categoryFilters.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    applyFilters();
+                });
+            });
+            
+            // Filter harga
+            const priceFilters = document.querySelectorAll('#price-filters .filter-btn');
+            priceFilters.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Update active button di harga
+                    priceFilters.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    applyFilters();
+                });
+            });
+        }
+        
+        // Apply filters
+        function applyFilters() {
+            // Dapatkan filter aktif
+            const activeCategoryBtn = document.querySelector('#category-filters .filter-btn.active');
+            const activePriceBtn = document.querySelector('#price-filters .filter-btn.active');
+            
+            const selectedCategory = activeCategoryBtn ? activeCategoryBtn.dataset.category : 'all';
+            const selectedPrice = activePriceBtn ? activePriceBtn.dataset.price : null;
+            
+            console.log('Filter diterapkan:');
+            console.log('- Kategori:', selectedCategory);
+            console.log('- Harga:', selectedPrice);
+            
+            // Filter produk
+            filteredProducts = allProducts.filter(product => {
+                let matchCategory = true;
+                let matchPrice = true;
+                
+                // Filter kategori
+                if (selectedCategory !== 'all') {
+                    matchCategory = product.category && 
+                                   product.category.toLowerCase() === selectedCategory.toLowerCase();
+                }
+                
+                // Filter harga
+                if (selectedPrice) {
+                    const [min, max] = selectedPrice.split('-').map(Number);
+                    if (max === 1000000) {
+                        // Untuk filter "> Rp 500rb"
+                        matchPrice = product.price >= min;
+                    } else {
+                        matchPrice = product.price >= min && product.price <= max;
+                    }
+                }
+                
+                return matchCategory && matchPrice;
+            });
+            
+            console.log('Produk setelah filter:', filteredProducts.length);
+            
+            // Render produk yang telah difilter
+            renderCatalogProducts(filteredProducts);
+        }
+        
+        // Reset semua filter
+        function resetFilters() {
+            // Reset tombol kategori
+            document.querySelectorAll('#category-filters .filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.category === 'all') {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Reset tombol harga
+            document.querySelectorAll('#price-filters .filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Render semua produk
+            renderCatalogProducts(allProducts);
+            document.getElementById('product-count').textContent = allProducts.length;
+        }
+        
+        // Inisialisasi
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Catalog page loaded');
+            initProducts();
+            setupFilters();
+        });
+    </script>
+</body>
+</html>

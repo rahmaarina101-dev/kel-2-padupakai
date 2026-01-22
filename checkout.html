@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - PaduPakai</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="global.js"></script>
+    <style>
+        :root {
+            --primary-red: #e74c3c;
+            --primary-dark-red: #c0392b;
+            --primary-blue: #3498db;
+            --primary-dark-blue: #2980b9;
+            --success-green: #2ecc71;
+            --warning-orange: #f39c12;
+            --light-gray: #f8f9fa;
+            --medium-gray: #ddd;
+            --dark-gray: #666;
+            --text-dark: #333;
+            --shadow-light: 0 5px 15px rgba(0,0,0,0.1);
+            --shadow-medium: 0 8px 25px rgba(0,0,0,0.15);
+            --border-radius: 10px;
+            --transition: all 0.3s ease;
+        }
+        
+        .checkout-page {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 2rem;
+        }
+        
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2.5rem;
+        }
+        
+        @media (max-width: 992px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .checkout-page {
+                padding: 0 1rem;
+                margin: 80px auto 30px;
+            }
+            
+            .checkout-container {
+                gap: 1.5rem;
+            }
+        }
+        
+        /* Form Section */
+        .form-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-light);
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+            font-size: 1.25rem;
+        }
+        
+        .section-title i {
+            color: var(--primary-red);
+            width: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-gray);
+            font-size: 0.95rem;
+        }
+        
+        .required::after {
+            content: " *";
+            color: var(--primary-red);
+        }
+        
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+        
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+        }
+        
+        .form-input.error, .form-select.error, .form-textarea.error {
+            border-color: var(--primary-red);
+            background: #fff0f0;
+        }
+        
+        .error-message {
+            color: var(--primary-red);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .form-section {
+                padding: 1.5rem;
+            }
+        }
+        
+        /* Order Summary */
+        .order-summary {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-light);
+            position: sticky;
+            top: 90px;
+            height: fit-content;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+        
+        @media (max-width: 992px) {
+            .order-summary {
+                position: static;
+                max-height: none;
+            }
+        }
+        
+        .order-items {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .order-items::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .order-items::-webkit-scrollbar-thumb {
+            background: var(--medium-gray);
+            border-radius: 10px;
+        }
+        
+        .order-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+        }
+        
+        .order-item:hover {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .order-item-image {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        
+        .order-item-details {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .order-item-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .order-item-meta {
+            font-size: 0.85rem;
+            color: var(--dark-gray);
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+        
+        .order-item-price {
+            color: var(--primary-red);
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        
+        .order-item-quantity {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--light-gray);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .order-totals {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #eee;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            color: var(--dark-gray);
+            font-size: 0.95rem;
+        }
+        
+        .total-row.highlight {
+            color: var(--primary-blue);
+            font-weight: 500;
+        }
+        
+        .total-row.final {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .free-shipping-badge {
+            background: #d4edda;
+            color: #155724;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-left: 5px;
+        }
+        
+        /* Payment Methods */
+        .payment-methods {
+            margin: 1.5rem 0;
+        }
+        
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .payment-option:hover {
+            border-color: var(--primary-red);
+            transform: translateY(-2px);
+        }
+        
+        .payment-option.selected {
+            border-color: var(--primary-red);
+            background: #fff0f0;
+            box-shadow: 0 3px 10px rgba(231, 76, 60, 0.1);
+        }
+        
+        .payment-option.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        
+        .payment-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--light-gray);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            flex-shrink: 0;
+        }
+        
+        .payment-details {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .payment-name {
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 3px;
+        }
+        
+        .payment-description {
+            font-size: 0.85rem;
+            color: var(--dark-gray);
+            line-height: 1.4;
+        }
+        
+        .payment-check {
+            color: var(--primary-red);
+            font-size: 1rem;
+            opacity: 0;
+            transition: var(--transition);
+        }
+        
+        .payment-option.selected .payment-check {
+            opacity: 1;
+        }
+        
+        /* Submit Button */
+        .submit-order {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--primary-dark-red) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition);
+            margin-top: 1.5rem;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        .submit-order:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        .submit-order:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        .submit-order:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        /* Loading Animation */
+        .submit-order.loading {
+            position: relative;
+            color: transparent;
+        }
+        
+        .submit-order.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid white;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Success Modal */
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            animation: modalIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        @keyframes modalIn {
+            from { 
+                transform: scale(0.9) translateY(20px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: scale(1) translateY(0); 
+                opacity: 1; 
+            }
+        }
+        
+        .modal-icon {
+            font-size: 4rem;
+            color: var(--success-green);
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+        
+        .modal-content p {
+            color: var(--dark-gray);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .order-details-box {
+            background: #f0f8ff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--primary-blue);
+            text-align: left;
+        }
+        
+        .order-detail {
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .order-detail:last-child {
+            border-bottom: none;
+        }
+        
+        .order-detail-label {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .order-detail-value {
+            font-weight: 500;
+            color: var(--primary-red);
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 140px;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-invoice {
+            background: var(--primary-blue);
+            color: white;
+        }
+        
+        .btn-shopping {
+            background: var(--text-dark);
+            color: white;
+        }
+        
+        /* Styling untuk order khusus Mix & Match */
+        .special-checkout-header {
+            background: linear-gradient(135deg, #e8f4fc 0%, #d6eaf8 100%);
+            border: 1px solid var(--primary-blue);
+            border-radius: var(--border-radius);
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .special-checkout-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--primary-red);
+        }
+        
+        .special-checkout-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .special-checkout-icon {
+            background: var(--primary-red);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        /* Tombol khusus Mix & Match */
+        .btn-mixmatch {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--primary-dark-red) 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn-mixmatch:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        .btn-buynow {
+            background: linear-gradient(135deg, var(--warning-orange) 0%, #e67e22 100%);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+        
+        .btn-buynow:hover:not(:disabled) {
+            box-shadow: 0 8px 20px rgba(243, 156, 18, 0.4);
+        }
+        
+        /* Payment Instructions Box */
+        .payment-instructions {
+            background: #f8f9fa;
+            padding: 1.25rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--warning-orange);
+        }
+        
+        .payment-instructions h4 {
+            color: var(--warning-orange);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .payment-instructions ol {
+            margin: 10px 0;
+            padding-left: 20px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        .payment-instructions li {
+            margin-bottom: 8px;
+        }
+        
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .status-paid {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--dark-gray);
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            color: var(--medium-gray);
+            margin-bottom: 1rem;
+        }
+        
+        /* Form Validation */
+        .validation-summary {
+            background: #fff0f0;
+            border: 1px solid var(--primary-red);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+        
+        .validation-summary ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        
+        .validation-summary li {
+            margin-bottom: 5px;
+            color: var(--primary-red);
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive Improvements */
+        @media (max-width: 480px) {
+            .modal-content {
+                padding: 1.5rem;
+            }
+            
+            .btn-action {
+                min-width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+            }
+            
+            .section-title {
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* Animation for cart items */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .order-item {
+            animation: slideIn 0.3s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="LOGO.png" alt="Logo PaduPakai" class="logo-img">
+                <span>PaduPakai</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="catalog.html" class="nav-link">Katalog</a>
+                <a href="mixmatch.html" class="nav-link">Mix & Match</a>
+                <a href="tracking.html" class="nav-link">Tracking</a>
+                <a href="chat.html" class="nav-link">Chat</a>
+                <a href="my-orders.html" class="nav-link">Pesanan</a>
+            </div>
+            
+            <div class="nav-icons">
+                <a href="search.html" class="icon-link">
+                    <i class="fas fa-search"></i>
+                </a>
+                <a href="favorites.html" class="icon-link">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="favorite-count">0</span>
+                </a>
+                <a href="cart.html" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+                <a href="chat.html" class="icon-link">
+                    <i class="fas fa-comments"></i>
+                    <span class="badge" id="chat-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="checkout-page">
+        <h1 style="text-align: center; margin-bottom: 2rem;" id="page-title">
+            Checkout <small style="font-size: 0.6em; color: #666;">(Buat Pesanan)</small>
+        </h1>
+        
+        <div class="validation-summary" id="validation-summary">
+            <h4 style="color: var(--primary-red); margin-bottom: 10px;">
+                <i class="fas fa-exclamation-triangle"></i> Mohon perbaiki kesalahan berikut:
+            </h4>
+            <ul id="validation-errors"></ul>
+        </div>
+        
+        <div class="checkout-container">
+            <!-- Left Column: Form -->
+            <div>
+                <!-- Customer Information -->
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-user"></i> Informasi Pemesan
+                    </h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">Nama Lengkap</label>
+                            <input type="text" class="form-input" id="fullname" 
+                                   placeholder="Masukkan nama lengkap" required>
+                            <div class="error-message" id="fullname-error">
+                                Nama lengkap harus diisi
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Email</label>
+                            <input type="email" class="form-input" id="email" 
+                                   placeholder="nama@email.com" required>
+                            <div class="error-message" id="email-error">
+                                Email tidak valid
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">No. Telepon</label>
+                            <input type="tel" class="form-input" id="phone" 
+                                   placeholder="0812-3456-7890" required>
+                            <div class="error-message" id="phone-error">
+                                Nomor telepon tidak valid
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Kota</label>
+                            <select class="form-select" id="city" required>
+                                <option value="">Pilih Kota</option>
+                                <option value="jakarta">Jakarta</option>
+                                <option value="bandung">Bandung</option>
+                                <option value="surabaya">Surabaya</option>
+                                <option value="yogyakarta">Yogyakarta</option>
+                                <option value="medan">Medan</option>
+                                <option value="lainnya">Lainnya</option>
+                            </select>
+                            <div class="error-message" id="city-error">
+                                Pilih kota tujuan
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label required">Alamat Lengkap</label>
+                        <textarea class="form-textarea" id="address" 
+                                  placeholder="Jl. Contoh No. 123, Kelurahan, Kecamatan, Kode Pos" 
+                                  required></textarea>
+                        <div class="error-message" id="address-error">
+                            Alamat harus diisi
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Catatan Pesanan (Opsional)</label>
+                        <textarea class="form-textarea" id="notes" 
+                                  placeholder="Contoh: Warna biru, ukuran L, atau instruksi khusus lainnya"></textarea>
+                    </div>
+                </div>
+                
+                <!-- Shipping Method -->
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-truck"></i> Metode Pengiriman
+                    </h2>
+                    
+                    <div class="payment-methods">
+                        <div class="payment-option selected" onclick="selectShipping('regular')">
+                            <div class="payment-icon">
+                                <i class="fas fa-shipping-fast"></i>
+                            </div>
+                            <div class="payment-details">
+                                <div class="payment-name">Reguler (3-5 hari)</div>
+                                <div class="payment-description">Estimasi pengiriman 3-5 hari kerja</div>
+                            </div>
+                            <i class="fas fa-check payment-check"></i>
+                        </div>
+                        
+                        <div class="payment-option" onclick="selectShipping('express')">
+                            <div class="payment-icon">
+                                <i class="fas fa-rocket"></i>
+                            </div>
+                            <div class="payment-details">
+                                <div class="payment-name">Express (1-2 hari)</div>
+                                <div class="payment-description">Pengiriman cepat dengan prioritas</div>
+                            </div>
+                            <i class="fas fa-check payment-check"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Method -->
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-credit-card"></i> Metode Pembayaran
+                    </h2>
+                    
+                    <div class="payment-methods">
+                        <div class="payment-option selected" onclick="selectPayment('bank')">
+                            <div class="payment-icon">
+                                <i class="fas fa-university"></i>
+                            </div>
+                            <div class="payment-details">
+                                <div class="payment-name">Transfer Bank</div>
+                                <div class="payment-description">BCA, Mandiri, BRI, BNI</div>
+                            </div>
+                            <i class="fas fa-check payment-check"></i>
+                        </div>
+                        
+                        <div class="payment-option" onclick="selectPayment('ewallet')">
+                            <div class="payment-icon">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                            <div class="payment-details">
+                                <div class="payment-name">E-Wallet</div>
+                                <div class="payment-description">OVO, GoPay, Dana, ShopeePay</div>
+                            </div>
+                            <i class="fas fa-check payment-check"></i>
+                        </div>
+                        
+                        <div class="payment-option" onclick="selectPayment('cod')">
+                            <div class="payment-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="payment-details">
+                                <div class="payment-name">COD (Bayar di Tempat)</div>
+                                <div class="payment-description">Bayar saat barang diterima</div>
+                            </div>
+                            <i class="fas fa-check payment-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column: Order Summary -->
+            <div class="order-summary">
+                <h2 style="margin-bottom: 1.5rem;" id="summary-title">Ringkasan Pesanan</h2>
+                
+                <div class="order-items" id="order-items-container">
+                    <!-- Order items will be loaded here -->
+                </div>
+                
+                <div class="order-totals">
+                    <div class="total-row">
+                        <span>Subtotal</span>
+                        <span id="subtotal">Rp 0</span>
+                    </div>
+                    <div class="total-row highlight">
+                        <span>Ongkos Kirim</span>
+                        <span id="shipping-cost">Rp 15.000</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Diskon</span>
+                        <span id="discount">Rp 0</span>
+                    </div>
+                    <div class="total-row final">
+                        <span>Total Pembayaran</span>
+                        <span id="total-payment">Rp 0</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--dark-gray); line-height: 1.6;">
+                    <p><i class="fas fa-info-circle"></i> Dengan menyelesaikan pesanan, Anda menyetujui 
+                    <a href="#" style="color: var(--primary-red); text-decoration: underline;">Syarat dan Ketentuan</a> kami.</p>
+                </div>
+                
+               <button class="submit-order" id="submit-order-btn">
+				<i class="fas fa-shopping-bag"></i> <span id="submit-text">Buat Pesanan</span>
+				</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="success-modal" id="successModal">
+        <div class="modal-content">
+            <div class="modal-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Pesanan Berhasil Dibuat!</h2>
+            <p>Terima kasih telah berbelanja di PaduPakai. Silakan konfirmasi pembayaran untuk memproses pesanan Anda.</p>
+            
+            <div class="order-details-box">
+                <div class="order-detail">
+                    <span class="order-detail-label">Kode Pesanan:</span>
+                    <span class="order-detail-value" id="order-code">PP-20240101-001</span>
+                </div>
+                <div class="order-detail">
+                    <span class="order-detail-label">No. Invoice:</span>
+                    <span class="order-detail-value" id="invoice-number">INV/20240101/001</span>
+                </div>
+                <div class="order-detail">
+                    <span class="order-detail-label">Total Pembayaran:</span>
+                    <span class="order-detail-value" id="order-total">Rp 0</span>
+                </div>
+                <div class="order-detail">
+                    <span class="order-detail-label">Status:</span>
+                    <span class="status-badge status-pending">Menunggu Pembayaran</span>
+                </div>
+            </div>
+            
+            <div class="payment-instructions">
+                <h4><i class="fas fa-credit-card"></i> Langkah Selanjutnya:</h4>
+                <ol>
+                    <li>Klik tombol <strong>"Lihat Invoice"</strong> di bawah</li>
+                    <li>Lihat detail pembayaran di halaman invoice</li>
+                    <li>Lakukan transfer sesuai total yang tertera</li>
+                    <li>Kembali ke halaman <strong>"Pesanan Saya"</strong> untuk konfirmasi pembayaran</li>
+                    <li>Pesanan akan diproses dalam 1x24 jam setelah konfirmasi</li>
+                </ol>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn-action btn-invoice" onclick="viewInvoice()">
+                    <i class="fas fa-file-invoice"></i> Lihat Invoice
+                </button>
+                <button class="btn-action btn-shopping" onclick="continueShopping()">
+                    <i class="fas fa-shopping-bag"></i> Lanjut Belanja
+                </button>
+            </div>
+            
+            <p style="font-size: 0.85rem; color: var(--dark-gray); margin-top: 1.5rem;">
+                <i class="fas fa-clock"></i> Batas waktu pembayaran: 24 jam sejak pesanan dibuat
+            </p>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 PaduPakai. All rights reserved.</p>
+        <div style="margin-top: 10px; font-size: 0.9rem; color: #aaa;">
+            <i class="fas fa-phone"></i> Admin: 0895-6210-54554 | 
+            <i class="fas fa-clock"></i> Buka: Senin-Jumat 09:00-17:00 WIB |
+            <i class="fas fa-robot"></i> AI Assistant: 24/7
+        </div>
+    </footer>
+
+  <script>
+    // State management
+    const CheckoutState = {
+        cartItems: [],
+        isMixMatchCheckout: false,
+        isBuyNowCheckout: false,
+        selectedShipping: 'regular',
+        selectedPayment: 'bank',
+        shippingCost: 15000,
+        freeShippingThreshold: 300000,
+        orderData: null
+    };
+    
+    // Initialize checkout page
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🛍️ Initializing checkout page...');
+        
+        // Update badge counts
+        updateBadgeCounts();
+        
+        // Load cart items based on source
+        loadCartItems();
+        
+        // Set up form validation
+        setupFormValidation();
+        
+        // Set up payment options
+        setupPaymentOptions();
+        
+        // Set up submit button event listener
+        setupSubmitButton();
+        
+        // Focus on first input
+        document.getElementById('fullname').focus();
+    });
+    
+    // Setup submit button with proper event handling
+    function setupSubmitButton() {
+        const submitBtn = document.getElementById('submit-order-btn');
+        
+        // Remove existing onclick attribute
+        submitBtn.removeAttribute('onclick');
+        
+        // Add event listener
+        submitBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            submitOrder();
+        });
+        
+        // Also allow form submission with Enter key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.target.matches('textarea')) {
+                e.preventDefault();
+                submitOrder();
+            }
+        });
+    }
+    
+    // Update badge counts from global.js
+    function updateBadgeCounts() {
+        try {
+            // These functions should be in global.js
+            if (typeof getCartCount === 'function') {
+                const cartCount = getCartCount();
+                document.getElementById('cart-count').textContent = cartCount || '0';
+            } else {
+                // Fallback to localStorage
+                const cart = JSON.parse(localStorage.getItem('cart')) || [];
+                document.getElementById('cart-count').textContent = cart.length;
+            }
+            
+            if (typeof getFavoriteCount === 'function') {
+                const favCount = getFavoriteCount();
+                document.getElementById('favorite-count').textContent = favCount || '0';
+            }
+            
+            if (typeof getUnreadChatCount === 'function') {
+                const chatCount = getUnreadChatCount();
+                document.getElementById('chat-count').textContent = chatCount || '0';
+            }
+        } catch (error) {
+            console.log('⚠️ Global functions not available:', error);
+            // Set default values
+            document.getElementById('cart-count').textContent = '0';
+            document.getElementById('favorite-count').textContent = '0';
+            document.getElementById('chat-count').textContent = '0';
+        }
+    }
+    
+    // Load cart items based on URL parameters
+    function loadCartItems() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const source = urlParams.get('source');
+        const checkoutType = urlParams.get('type');
+        
+        console.log('🔍 Checkout source:', source, 'type:', checkoutType);
+        
+        // Clear previous state
+        CheckoutState.cartItems = [];
+        CheckoutState.isMixMatchCheckout = false;
+        CheckoutState.isBuyNowCheckout = false;
+        
+        let items = [];
+        let specialHeader = '';
+        
+        try {
+            if (source === 'mixmatch') {
+                // Mix & Match checkout
+                CheckoutState.isMixMatchCheckout = true;
+                const mixmatchData = localStorage.getItem('mixmatch_outfit');
+                items = mixmatchData ? JSON.parse(mixmatchData) : [];
+                
+                if (items && items.length > 0) {
+                    specialHeader = `
+                        <div class="special-checkout-header">
+                            <div class="special-checkout-content">
+                                <div class="special-checkout-icon">
+                                    <i class="fas fa-random"></i>
+                                </div>
+                                <div>
+                                    <strong style="color: var(--primary-red);">Checkout Khusus Outfit Mix & Match</strong>
+                                    <div style="font-size: 0.9rem; color: var(--text-dark); margin-top: 5px;">
+                                        Anda sedang checkout outfit yang dipilih di Mix & Match.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Update page title
+                    document.getElementById('page-title').innerHTML = `
+                        Checkout Outfit Mix & Match 
+                        <i class="fas fa-random" style="color: var(--primary-red); font-size: 0.8em;"></i>
+                    `;
+                    document.getElementById('summary-title').textContent = 'Ringkasan Outfit Mix & Match';
+                    
+                    // Update submit button
+                    const submitBtn = document.getElementById('submit-order-btn');
+                    submitBtn.classList.add('btn-mixmatch');
+                    document.getElementById('submit-text').innerHTML = '<i class="fas fa-random"></i> Bayar Outfit Ini';
+                }
+                
+            } else if (source === 'buynow' || checkoutType === 'buynow') {
+                // Buy Now checkout
+                CheckoutState.isBuyNowCheckout = true;
+                const buyNowData = localStorage.getItem('buynow_cart');
+                items = buyNowData ? JSON.parse(buyNowData) : [];
+                
+                if (items && items.length > 0) {
+                    specialHeader = `
+                        <div class="special-checkout-header">
+                            <div class="special-checkout-content">
+                                <div class="special-checkout-icon">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <div>
+                                    <strong style="color: var(--warning-orange);">Checkout Khusus Beli Sekarang</strong>
+                                    <div style="font-size: 0.9rem; color: var(--text-dark); margin-top: 5px;">
+                                        Anda sedang checkout produk yang dipilih dengan Beli Sekarang.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Update page title
+                    document.getElementById('page-title').innerHTML = `
+                        Beli Sekarang 
+                        <i class="fas fa-bolt" style="color: var(--warning-orange); font-size: 0.8em;"></i>
+                    `;
+                    document.getElementById('summary-title').textContent = 'Ringkasan Beli Sekarang';
+                    
+                    // Update submit button
+                    const submitBtn = document.getElementById('submit-order-btn');
+                    submitBtn.classList.add('btn-mixmatch', 'btn-buynow');
+                    document.getElementById('submit-text').innerHTML = '<i class="fas fa-bolt"></i> Bayar Sekarang';
+                }
+                
+            } else {
+                // Normal cart checkout
+                const cartData = localStorage.getItem('cart');
+                items = cartData ? JSON.parse(cartData) : [];
+            }
+            
+            // If special checkout has no items, fallback to normal cart
+            if (!items || items.length === 0) {
+                console.log('📦 No items in special checkout, using regular cart');
+                const cartData = localStorage.getItem('cart');
+                items = cartData ? JSON.parse(cartData) : [];
+                specialHeader = '';
+                CheckoutState.isMixMatchCheckout = false;
+                CheckoutState.isBuyNowCheckout = false;
+                
+                // Reset UI
+                    document.getElementById('page-title').innerHTML = 'Checkout <small style="font-size: 0.6em; color: #666;">(Buat Pesanan)</small>';
+                    document.getElementById('summary-title').textContent = 'Ringkasan Pesanan';
+                    const submitBtn = document.getElementById('submit-order-btn');
+                    submitBtn.className = 'submit-order';
+                    document.getElementById('submit-text').textContent = 'Buat Pesanan';
+                }
+                
+                CheckoutState.cartItems = items || [];
+                console.log('🛒 Cart items loaded:', items ? items.length : 0);
+                
+                // Render items
+                renderOrderItems(specialHeader);
+                
+                // Update totals
+                updateTotals();
+                
+            } catch (error) {
+                console.error('❌ Error loading cart items:', error);
+                showNotification('Gagal memuat keranjang belanja', 'error');
+                
+                // Fallback to empty state
+                CheckoutState.cartItems = [];
+                renderOrderItems('');
+            }
+        }
+        
+        // Render order items
+        function renderOrderItems(specialHeader = '') {
+            const container = document.getElementById('order-items-container');
+            const submitBtn = document.getElementById('submit-order-btn');
+            
+            if (!CheckoutState.cartItems || CheckoutState.cartItems.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <h3 style="color: var(--dark-gray); margin-bottom: 1rem;">Keranjang Belanja Kosong</h3>
+                        <p style="margin-bottom: 1.5rem;">Anda belum memiliki item untuk checkout.</p>
+                        <a href="${CheckoutState.isMixMatchCheckout ? 'mixmatch.html' : 'catalog.html'}" 
+                           class="btn-hero" 
+                           style="padding: 10px 25px; display: inline-block;">
+                            ${CheckoutState.isMixMatchCheckout ? 'Kembali ke Mix & Match' : 'Mulai Belanja'}
+                        </a>
+                    </div>
+                `;
+                submitBtn.disabled = true;
+                return;
+            }
+            
+            let itemsHTML = specialHeader;
+            
+            CheckoutState.cartItems.forEach((item, index) => {
+                const quantity = item.quantity || 1;
+                const itemTotal = (item.price || 0) * quantity;
+                const isMixMatchItem = item.fromMixMatch || false;
+                
+                itemsHTML += `
+                    <div class="order-item" data-index="${index}">
+                        <img src="${item.image || 'https://via.placeholder.com/70/eee/666?text=Produk'}" 
+                             alt="${item.name || 'Produk'}" 
+                             class="order-item-image"
+                             onerror="this.src='https://via.placeholder.com/70/eee/666?text=Gambar+Tidak+Tersedia'">
+                        <div class="order-item-details">
+                            <div class="order-item-name" title="${item.name || 'Produk'}">${item.name || 'Produk'}</div>
+                            <div class="order-item-meta">
+                                ${item.selectedColor ? `<span>${item.selectedColor}</span> • ` : ''}
+                                ${item.selectedSize ? `<span>Ukuran: ${item.selectedSize}</span> • ` : ''}
+                                <span class="order-item-quantity">
+                                    <i class="fas fa-layer-group"></i> ${quantity}
+                                </span>
+                                ${isMixMatchItem ? ' • <span style="color: var(--primary-red);"><i class="fas fa-random"></i> Mix & Match</span>' : ''}
+                            </div>
+                            <div class="order-item-price">
+                                Rp ${itemTotal.toLocaleString()}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = itemsHTML;
+            submitBtn.disabled = false;
+        }
+        
+        // Update totals
+        function updateTotals() {
+            let subtotal = 0;
+            
+            if (CheckoutState.cartItems && CheckoutState.cartItems.length > 0) {
+                CheckoutState.cartItems.forEach(item => {
+                    subtotal += (item.price || 0) * (item.quantity || 1);
+                });
+            }
+            
+            // Apply free shipping threshold
+            let shippingCost = CheckoutState.selectedShipping === 'express' ? 30000 : 15000;
+            let freeShippingApplied = false;
+            
+            if (subtotal > CheckoutState.freeShippingThreshold) {
+                shippingCost = 0;
+                freeShippingApplied = true;
+            }
+            
+            CheckoutState.shippingCost = shippingCost;
+            
+            const discount = 0; // Could be calculated from coupons
+            const total = subtotal + shippingCost - discount;
+            
+            // Update UI
+            document.getElementById('subtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('shipping-cost').innerHTML = freeShippingApplied 
+                ? `<span style="color: var(--success-green);">GRATIS</span> <span class="free-shipping-badge">Gratis Ongkir</span>`
+                : formatCurrency(shippingCost);
+            document.getElementById('discount').textContent = formatCurrency(discount);
+            document.getElementById('total-payment').textContent = formatCurrency(total);
+            
+            // Show free shipping notice if applicable
+            if (freeShippingApplied) {
+                const shippingRow = document.querySelector('.order-totals .total-row.highlight');
+                if (shippingRow) {
+                    shippingRow.style.color = 'var(--success-green)';
+                }
+            }
+        }
+        
+        // Format currency
+        function formatCurrency(amount) {
+            return 'Rp ' + amount.toLocaleString('id-ID');
+        }
+        
+        // Setup form validation
+        function setupFormValidation() {
+            const inputs = ['fullname', 'email', 'phone', 'city', 'address'];
+            
+            inputs.forEach(inputId => {
+                const input = document.getElementById(inputId);
+                const errorElement = document.getElementById(inputId + '-error');
+                
+                if (input && errorElement) {
+                    input.addEventListener('blur', () => validateField(inputId));
+                    input.addEventListener('input', () => {
+                        input.classList.remove('error');
+                        errorElement.style.display = 'none';
+                        hideValidationSummary();
+                    });
+                }
+            });
+        }
+        
+        // Validate a single field
+        function validateField(fieldId) {
+            const input = document.getElementById(fieldId);
+            if (!input) return false;
+            
+            const value = input.value.trim();
+            let isValid = true;
+            let errorMessage = '';
+            
+            switch(fieldId) {
+                case 'fullname':
+                    isValid = value.length >= 3;
+                    errorMessage = 'Nama harus minimal 3 karakter';
+                    break;
+                case 'email':
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    isValid = emailRegex.test(value);
+                    errorMessage = 'Format email tidak valid';
+                    break;
+                case 'phone':
+                    const phoneRegex = /^[0-9]{10,13}$/;
+                    const cleanPhone = value.replace(/[^0-9]/g, '');
+                    isValid = phoneRegex.test(cleanPhone);
+                    errorMessage = 'Nomor telepon harus 10-13 digit angka';
+                    break;
+                case 'city':
+                    isValid = value !== '';
+                    errorMessage = 'Pilih kota tujuan';
+                    break;
+                case 'address':
+                    isValid = value.length >= 10;
+                    errorMessage = 'Alamat harus minimal 10 karakter';
+                    break;
+            }
+            
+            if (!isValid && value !== '') {
+                input.classList.add('error');
+                const errorElement = document.getElementById(fieldId + '-error');
+                if (errorElement) {
+                    errorElement.textContent = errorMessage;
+                    errorElement.style.display = 'block';
+                }
+                return false;
+            }
+            
+            input.classList.remove('error');
+            const errorElement = document.getElementById(fieldId + '-error');
+            if (errorElement) {
+                errorElement.style.display = 'none';
+            }
+            return true;
+        }
+        
+        // Validate all form fields
+        function validateForm() {
+            const fields = ['fullname', 'email', 'phone', 'city', 'address'];
+            let isValid = true;
+            const errors = [];
+            
+            fields.forEach(fieldId => {
+                const input = document.getElementById(fieldId);
+                if (!input) {
+                    isValid = false;
+                    errors.push(`Field ${fieldId} tidak ditemukan`);
+                    return;
+                }
+                
+                const value = input.value.trim();
+                
+                if (!value) {
+                    isValid = false;
+                    const fieldName = {
+                        'fullname': 'Nama Lengkap',
+                        'email': 'Email',
+                        'phone': 'No. Telepon',
+                        'city': 'Kota',
+                        'address': 'Alamat'
+                    }[fieldId];
+                    errors.push(`${fieldName} harus diisi`);
+                    input.classList.add('error');
+                } else if (!validateField(fieldId)) {
+                    isValid = false;
+                }
+            });
+            
+            // Check cart items
+            if (!CheckoutState.cartItems || CheckoutState.cartItems.length === 0) {
+                isValid = false;
+                errors.push('Keranjang belanja kosong');
+            }
+            
+            // Show validation summary if there are errors
+            if (errors.length > 0) {
+                showValidationSummary(errors);
+            } else {
+                hideValidationSummary();
+            }
+            
+            return isValid;
+        }
+        
+        // Show validation summary
+        function showValidationSummary(errors) {
+            const summary = document.getElementById('validation-summary');
+            const errorsList = document.getElementById('validation-errors');
+            
+            if (!summary || !errorsList) return;
+            
+            errorsList.innerHTML = '';
+            errors.forEach(error => {
+                const li = document.createElement('li');
+                li.textContent = error;
+                errorsList.appendChild(li);
+            });
+            
+            summary.style.display = 'block';
+            summary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // Show notification
+            showNotification('Terdapat kesalahan dalam form. Silakan periksa kembali.', 'error');
+        }
+        
+        // Hide validation summary
+        function hideValidationSummary() {
+            const summary = document.getElementById('validation-summary');
+            if (summary) {
+                summary.style.display = 'none';
+            }
+        }
+        
+        // Setup payment options
+        function setupPaymentOptions() {
+            // Shipping options
+            const shippingOptions = document.querySelectorAll('.form-section:nth-child(2) .payment-option');
+            shippingOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const method = this.querySelector('.fa-rocket') ? 'express' : 'regular';
+                    selectShipping(method);
+                });
+            });
+            
+            // Payment options
+            const paymentOptions = document.querySelectorAll('.form-section:nth-child(3) .payment-option');
+            paymentOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const icon = this.querySelector('.payment-icon i');
+                    let method = 'bank';
+                    
+                    if (icon.classList.contains('fa-wallet')) method = 'ewallet';
+                    else if (icon.classList.contains('fa-money-bill-wave')) method = 'cod';
+                    
+                    selectPayment(method);
+                });
+            });
+        }
+        
+        // Select shipping method
+        function selectShipping(method) {
+            CheckoutState.selectedShipping = method;
+            
+            // Update UI
+            const shippingOptions = document.querySelectorAll('.form-section:nth-child(2) .payment-option');
+            shippingOptions.forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            if (method === 'regular') {
+                shippingOptions[0].classList.add('selected');
+            } else if (method === 'express') {
+                shippingOptions[1].classList.add('selected');
+            }
+            
+            updateTotals();
+        }
+        
+        // Select payment method
+        function selectPayment(method) {
+            CheckoutState.selectedPayment = method;
+            
+            // Update UI
+            const paymentOptions = document.querySelectorAll('.form-section:nth-child(3) .payment-option');
+            paymentOptions.forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            if (method === 'bank') {
+                paymentOptions[0].classList.add('selected');
+            } else if (method === 'ewallet') {
+                paymentOptions[1].classList.add('selected');
+            } else if (method === 'cod') {
+                paymentOptions[2].classList.add('selected');
+            }
+        }
+        // Helper: Get estimated delivery date
+function getEstimatedDeliveryDate(shippingMethod) {
+    const now = new Date();
+    const deliveryDays = shippingMethod === 'express' ? 2 : 5;
+    
+    // Add business days (skip weekends)
+    let count = 0;
+    while (count < deliveryDays) {
+        now.setDate(now.getDate() + 1);
+        // If it's not Saturday (6) or Sunday (0)
+        if (now.getDay() !== 0 && now.getDay() !== 6) {
+            count++;
+        }
+    }
+    
+    return now.toLocaleDateString('id-ID', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+}
+        // MAIN FUNCTION: Submit order
+        function submitOrder() {
+            console.log('🚀 Submit order button clicked!');
+            
+            // Validate form
+            if (!validateForm()) {
+                console.log('❌ Form validation failed');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = document.getElementById('submit-order-btn');
+            const submitText = document.getElementById('submit-text');
+            const originalText = submitText.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+            submitText.innerHTML = '';
+            
+            console.log('✅ Form validation passed, processing order...');
+            
+            try {
+                // Collect form data - TAMBAHKAN DATA TRACKING
+const orderData = {
+    orderCode: generateOrderCode(),
+    invoiceNumber: generateInvoiceNumber(),
+    customer: {
+        fullname: document.getElementById('fullname').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        city: document.getElementById('city').value,
+        address: document.getElementById('address').value.trim()
+    },
+    items: CheckoutState.cartItems.map(item => ({
+        id: item.id || generateId(),
+        name: item.name || 'Produk',
+        price: item.price || 0,
+        quantity: item.quantity || 1,
+        image: item.image,
+        selectedSize: item.selectedSize,
+        selectedColor: item.selectedColor,
+        category: item.category,
+        fromMixMatch: item.fromMixMatch || false
+    })),
+    subtotal: calculateSubtotal(),
+    shippingCost: CheckoutState.shippingCost,
+    total: calculateSubtotal() + CheckoutState.shippingCost,
+    shippingMethod: CheckoutState.selectedShipping,
+    paymentMethod: CheckoutState.selectedPayment,
+    notes: document.getElementById('notes').value.trim(),
+    createdAt: new Date().toISOString(),
+    status: 'pending_payment',
+    statusText: 'Menunggu Pembayaran',
+    source: CheckoutState.isMixMatchCheckout ? 'mixmatch' : 
+           CheckoutState.isBuyNowCheckout ? 'buynow' : 'cart',
+    
+    // === TAMBAHKAN DATA TRACKING DI SINI ===
+    shipping: {
+        courier: CheckoutState.selectedShipping === 'express' ? 'JNE YES' : 'JNE REG',
+        trackingNumber: 'JNE' + Date.now().toString().slice(-10) + 'ID',
+        estimatedDelivery: getEstimatedDeliveryDate(CheckoutState.selectedShipping),
+        address: document.getElementById('address').value.trim(),
+        cost: CheckoutState.shippingCost,
+        status: 'pending'
+    },
+    
+    timeline: [
+        {
+            status: 'order_placed',
+            title: 'Pesanan Dibuat',
+            date: new Date().toLocaleDateString('id-ID', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }),
+            description: 'Pesanan berhasil dibuat dan menunggu pembayaran',
+            completed: true,
+            active: false
+        },
+        {
+            status: 'payment_confirmed',
+            title: 'Pembayaran Dikonfirmasi',
+            date: 'Akan diupdate setelah pembayaran',
+            description: 'Menunggu konfirmasi pembayaran',
+            completed: false,
+            active: false
+        },
+        {
+            status: 'processing',
+            title: 'Sedang Diproses',
+            date: 'Akan diupdate setelah pembayaran',
+            description: 'Pesanan akan disiapkan di gudang',
+            completed: false,
+            active: false
+        },
+        {
+            status: 'shipped',
+            title: 'Dalam Pengiriman',
+            date: 'Akan diupdate setelah diproses',
+            description: 'Pesanan akan dikirim ke alamat Anda',
+            completed: false,
+            active: false
+        },
+        {
+            status: 'delivered',
+            title: 'Pesanan Diterima',
+            date: 'Estimasi pengiriman',
+            description: 'Pesanan akan diterima di alamat tujuan',
+            completed: false,
+            active: false
+        }
+    ]
+};
+                
+                console.log('📋 Order data created:', orderData);
+                
+                // Save order to localStorage
+                const saveResult = saveOrder(orderData);
+                
+                if (!saveResult) {
+                    throw new Error('Gagal menyimpan pesanan');
+                }
+                
+                // Clear cart based on checkout type
+                clearCartAfterCheckout();
+                
+                // Simulate processing delay
+                setTimeout(() => {
+                    // Reset button state
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('loading');
+                    submitText.innerHTML = originalText;
+                    
+                    // Show success modal
+                    showSuccessModal(orderData);
+                    
+                    console.log('✅ Order submitted successfully!');
+                    
+                }, 1500);
+                
+            } catch (error) {
+                console.error('❌ Order submission error:', error);
+                
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('loading');
+                submitText.innerHTML = originalText;
+                
+                // Show error message
+                showNotification('Gagal membuat pesanan. Silakan coba lagi.', 'error');
+            }
+        }
+        
+        // Generate order code
+        function generateOrderCode() {
+            const now = new Date();
+            const dateStr = now.getFullYear() + 
+                          String(now.getMonth() + 1).padStart(2, '0') +
+                          String(now.getDate()).padStart(2, '0');
+            const randomNum = String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+            return 'PP-' + dateStr + '-' + randomNum;
+        }
+        
+        // Generate invoice number
+        function generateInvoiceNumber() {
+            const now = new Date();
+            const dateStr = now.getFullYear() + '/' +
+                          String(now.getMonth() + 1).padStart(2, '0') +
+                          String(now.getDate()).padStart(2, '0');
+            const randomNum = String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+            return 'INV/' + dateStr + '/' + randomNum;
+        }
+        
+        // Generate ID for items
+        function generateId() {
+            return 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+        
+        // Calculate subtotal
+        function calculateSubtotal() {
+            if (!CheckoutState.cartItems || CheckoutState.cartItems.length === 0) return 0;
+            
+            return CheckoutState.cartItems.reduce((sum, item) => {
+                return sum + ((item.price || 0) * (item.quantity || 1));
+            }, 0);
+        }
+        
+       // Save order to localStorage - FUNGSI YANG BENAR
+function saveOrder(orderData) {
+    try {
+        console.log('💾 Saving order to localStorage:', orderData.orderCode);
+        
+        // 1. Pastikan order memiliki semua field yang diperlukan
+        if (!orderData.orderCode) {
+            orderData.orderCode = generateOrderCode();
+        }
+        if (!orderData.invoiceNumber) {
+            orderData.invoiceNumber = generateInvoiceNumber();
+        }
+        if (!orderData.status) {
+            orderData.status = 'pending_payment';
+            orderData.statusText = 'Menunggu Pembayaran';
+        }
+        if (!orderData.createdAt) {
+            orderData.createdAt = new Date().toISOString();
+        }
+        
+        // 2. Ambil data pesanan yang sudah ada
+        let allOrders = [];
+        try {
+            const storedOrders = localStorage.getItem('allOrders');
+            if (storedOrders) {
+                allOrders = JSON.parse(storedOrders);
+            }
+        } catch (e) {
+            console.error('Error reading existing orders:', e);
+            allOrders = [];
+        }
+        
+        // 3. Cek apakah pesanan sudah ada (berdasarkan orderCode)
+        const existingIndex = allOrders.findIndex(o => o.orderCode === orderData.orderCode);
+        
+        if (existingIndex !== -1) {
+            // Update pesanan yang sudah ada
+            allOrders[existingIndex] = orderData;
+            console.log('📝 Updated existing order:', orderData.orderCode);
+        } else {
+            // Tambah pesanan baru di urutan pertama
+            allOrders.unshift(orderData);
+            console.log('🆕 Added new order:', orderData.orderCode);
+        }
+        
+        // 4. Simpan ke localStorage dengan key yang BENAR
+        localStorage.setItem('allOrders', JSON.stringify(allOrders));
+        
+        // 5. Juga simpan sebagai lastOrder (untuk invoice)
+        localStorage.setItem('lastOrder', JSON.stringify(orderData));
+        
+        // 6. HAPUS data pesanan dummy jika ada
+        const dummyOrders = ['PP-20241225-001', 'PP-20241220-002', 'PP-20241215-003'];
+        allOrders = allOrders.filter(order => !dummyOrders.includes(order.orderCode));
+        localStorage.setItem('allOrders', JSON.stringify(allOrders));
+        
+        console.log('✅ Order saved successfully! Total orders:', allOrders.length);
+        console.log('Orders in localStorage:', allOrders);
+        
+        return true;
+        
+    } catch (error) {
+        console.error('❌ Error saving order:', error);
+        return false;
+    }
+}
+        
+        // Clear cart after checkout
+        function clearCartAfterCheckout() {
+            try {
+                if (CheckoutState.isMixMatchCheckout) {
+                    localStorage.removeItem('mixmatch_outfit');
+                    console.log('🗑️ MixMatch cart cleared');
+                } else if (CheckoutState.isBuyNowCheckout) {
+                    localStorage.removeItem('buynow_cart');
+                    console.log('🗑️ BuyNow cart cleared');
+                }
+                
+                // Always clear regular cart for normal checkout
+                if (!CheckoutState.isMixMatchCheckout && !CheckoutState.isBuyNowCheckout) {
+                    localStorage.removeItem('cart');
+                    console.log('🗑️ Regular cart cleared');
+                }
+                
+                // Update badge count
+                if (typeof updateCartBadge === 'function') {
+                    updateCartBadge();
+                }
+                
+                return true;
+            } catch (error) {
+                console.error('❌ Error clearing cart:', error);
+                return false;
+            }
+        }
+        
+        // Show success modal
+        function showSuccessModal(orderData) {
+            // Update modal with order data
+            document.getElementById('order-code').textContent = orderData.orderCode;
+            document.getElementById('invoice-number').textContent = orderData.invoiceNumber;
+            document.getElementById('order-total').textContent = formatCurrency(orderData.total);
+            
+            // Store order data for later use
+            CheckoutState.orderData = orderData;
+            
+            // Show modal
+            const modal = document.getElementById('successModal');
+            modal.style.display = 'flex';
+            
+            // Prevent body scroll
+            document.body.style.overflow = 'hidden';
+            
+            // Focus on first action button
+            setTimeout(() => {
+                const invoiceBtn = document.querySelector('.btn-invoice');
+                if (invoiceBtn) invoiceBtn.focus();
+            }, 100);
+            
+            console.log('🎉 Success modal shown');
+        }
+        
+        // View invoice
+        function viewInvoice() {
+            if (CheckoutState.orderData) {
+                // Save current order for invoice page
+                localStorage.setItem('current_invoice', JSON.stringify(CheckoutState.orderData));
+                
+                // Redirect to invoice page
+                window.location.href = `invoice.html?code=${CheckoutState.orderData.orderCode}`;
+            }
+        }
+        
+        // Continue shopping
+        function continueShopping() {
+            // Close modal
+            const modal = document.getElementById('successModal');
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            
+            // Redirect based on previous source
+            if (CheckoutState.isMixMatchCheckout) {
+                window.location.href = 'mixmatch.html';
+            } else if (CheckoutState.isBuyNowCheckout) {
+                window.location.href = 'catalog.html';
+            } else {
+                window.location.href = 'catalog.html';
+            }
+        }
+        
+        // Notification function (fallback if global.js not available)
+        function showNotification(message, type = 'info') {
+            console.log(`📢 ${type.toUpperCase()}: ${message}`);
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 
+                                 type === 'success' ? 'fa-check-circle' : 
+                                 'fa-info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            // Style the notification
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${type === 'error' ? '#f8d7da' : 
+                            type === 'success' ? '#d4edda' : 
+                            '#d1ecf1'};
+                color: ${type === 'error' ? '#721c24' : 
+                       type === 'success' ? '#155724' : 
+                       '#0c5460'};
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                max-width: 400px;
+            `;
+            
+            // Add to body
+            document.body.appendChild(notification);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+            
+            // Add animation styles if not exist
+            if (!document.getElementById('notification-styles')) {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+        
+        // Close modal on ESC key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('successModal');
+                if (modal && modal.style.display === 'flex') {
+                    continueShopping();
+                }
+            }
+        });
+        
+        // Close modal on outside click
+        const modal = document.getElementById('successModal');
+        if (modal) {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    continueShopping();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

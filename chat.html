@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat dengan Admin - PaduPakai</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="global.js"></script>
+    <style>
+        /* Semua CSS yang sama sampai .chat-notification */
+        .chat-page {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 2rem;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 150px);
+        }
+        
+        .chat-container {
+            display: flex;
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        /* Sidebar Kontak */
+        .chat-sidebar {
+            width: 300px;
+            border-right: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            background: #f8f9fa;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .contact-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .contact-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .contact-item:hover, .contact-item.active {
+            background: #f0f8ff;
+        }
+        
+        .contact-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .avatar-ai {
+            background: linear-gradient(135deg, #10a37f 0%, #0d8c6d 100%);
+        }
+        
+        .avatar-admin {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+        
+        .avatar-support {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+        
+        .contact-info {
+            flex: 1;
+        }
+        
+        .contact-name {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        
+        .contact-last-msg {
+            font-size: 0.85rem;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .contact-time {
+            font-size: 0.8rem;
+            color: #999;
+        }
+        
+        .unread-badge {
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+        
+        /* Area Chat Utama */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header-main {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            background: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .chat-recipient {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .recipient-status {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .status-online {
+            color: #2ecc71;
+            font-weight: 500;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background: #f5f7fa;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+            line-height: 1.6;
+        }
+        
+        .message-sent {
+            background: #e74c3c;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message-received {
+            background: white;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .message-received.ai-message {
+            border-left: 4px solid #10a37f;
+            background: linear-gradient(135deg, #f8fff8 0%, #f0fff0 100%);
+        }
+        
+        .message-sender {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .message-system {
+            align-self: center;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 0.85rem;
+            padding: 8px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            text-align: center;
+        }
+        
+        /* Input Area */
+        .chat-input-area {
+            padding: 1.5rem;
+            border-top: 1px solid #eee;
+            background: white;
+        }
+        
+        .message-input-container {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 1rem;
+            resize: none;
+            max-height: 120px;
+            min-height: 50px;
+            font-family: inherit;
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: #e74c3c;
+        }
+        
+        .send-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .send-btn:hover {
+            background: #c0392b;
+        }
+        
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .input-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+        }
+        
+        .action-btn:hover {
+            color: #e74c3c;
+        }
+        
+        /* Order Info dalam Chat */
+        .order-info-chat {
+            background: #e8f4fc;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #3498db;
+        }
+        
+        .info-row-chat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        /* Quick Replies */
+        .quick-replies {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        
+        .quick-reply-btn {
+            background: #f0f8ff;
+            border: 2px solid #3498db;
+            color: #3498db;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+        
+        .quick-reply-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .quick-reply-btn.ai-question {
+            border-color: #10a37f;
+            color: #10a37f;
+            background: #f0fff0;
+        }
+        
+        .quick-reply-btn.ai-question:hover {
+            background: #10a37f;
+            color: white;
+        }
+        
+        /* Status Typing */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 18px;
+            align-self: flex-start;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            max-width: fit-content;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 3px;
+        }
+        
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #666;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dots.ai-typing span {
+            background: #10a37f;
+        }
+        
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+            }
+            
+            .chat-sidebar {
+                width: 100%;
+                max-height: 200px;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+        
+        /* AI Badge */
+        .ai-badge {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #10a37f 0%, #0d8c6d 100%);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(16, 163, 127, 0.3);
+            animation: pulseAI 2s infinite;
+            cursor: pointer;
+        }
+        
+        @keyframes pulseAI {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Chat Notification */
+        .chat-notification {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: #25D366;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            cursor: pointer;
+            max-width: 300px;
+        }
+        
+        .no-chat-selected {
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .no-chat-selected i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+   <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="LOGO.png" alt="Logo PaduPakai" class="logo-img">
+                <span>PaduPakai</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="catalog.html" class="nav-link">Katalog</a>
+                <a href="mixmatch.html" class="nav-link">Mix & Match</a>
+                <a href="tracking.html" class="nav-link">Tracking</a>
+                <a href="chat.html" class="nav-link">Chat</a>
+                <a href="my-orders.html" class="nav-link">Pesanan</a>
+            </div>
+            
+            <div class="nav-icons">
+                <a href="search.html" class="icon-link">
+                    <i class="fas fa-search"></i>
+                </a>
+                <a href="favorites.html" class="icon-link">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="favorite-count">0</span>
+                </a>
+                <a href="cart.html" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+                <a href="chat.html" class="icon-link">
+                    <i class="fas fa-comments"></i>
+                    <span class="badge" id="chat-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- AI Assistant Badge -->
+    <div class="ai-badge" onclick="selectContact('ai-assistant')">
+        <i class="fas fa-robot"></i>
+        <span>AI Assistant Siap Membantu!</span>
+    </div>
+    
+    <div class="chat-page">
+        <div class="chat-header">
+            <h1><i class="fas fa-comments"></i> Chat dengan Admin</h1>
+            <p>Tanya apapun tentang produk dan pesanan Anda</p>
+        </div>
+        
+        <div class="chat-container">
+            <!-- Sidebar Kontak -->
+            <div class="chat-sidebar">
+                <div class="sidebar-header">
+                    <h3 style="margin-bottom: 1rem;">Percakapan</h3>
+                    <div class="search-box">
+                        <input type="text" class="search-input" placeholder="Cari percakapan..." id="searchContacts">
+                        <button style="background: #e74c3c; color: white; border: none; width: 40px; height: 40px; border-radius: 50%;">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="contact-list" id="contactList">
+                    <!-- Kontak akan di-load via JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Area Chat Utama -->
+            <div class="chat-main">
+                <div class="no-chat-selected" id="noChatSelected">
+                    <i class="fas fa-comments"></i>
+                    <h3>Pilih percakapan untuk memulai chat</h3>
+                    <p style="color: #666; margin-top: 10px;">Pilih AI Assistant untuk bantuan cepat 24/7</p>
+                    <p style="color: #888; font-size: 0.9rem; margin-top: 20px;">
+                        <i class="fas fa-clock"></i> Admin online: 09:00 - 17:00 WIB<br>
+                        <i class="fas fa-robot"></i> AI Assistant: 24/7
+                    </p>
+                </div>
+                
+                <div class="chat-header-main" id="chatHeader" style="display: none;">
+                    <div class="chat-recipient">
+                        <div class="contact-avatar" id="recipientAvatar"></div>
+                        <div>
+                            <h3 id="recipientName"></h3>
+                            <div class="recipient-status">
+                                <span id="recipientStatus"></span>
+                                <span class="status-online" id="recipientOnline" style="display: none;">• Online</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages" style="display: none;">
+                    <!-- Pesan akan ditampilkan di sini -->
+                </div>
+                
+                <div class="chat-input-area" id="chatInputArea" style="display: none;">
+                    <!-- Order Info (jika ada) -->
+                    <div class="order-info-chat" id="orderInfoChat" style="display: none;">
+                        <div class="info-row-chat">
+                            <span><strong>Pesanan:</strong> <span id="chatOrderCode"></span></span>
+                            <span><strong>Status:</strong> <span id="chatOrderStatus"></span></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Replies -->
+                    <div class="quick-replies" id="quickReplies">
+                        <button class="quick-reply-btn" onclick="sendQuickReply('Saya mau tanya tentang pesanan saya')">
+                            <i class="fas fa-shopping-bag"></i> Tanya Pesanan
+                        </button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('Ada promo apa hari ini?')">
+                            <i class="fas fa-percentage"></i> Info Promo
+                        </button>
+                        <button class="quick-reply-btn ai-question" onclick="sendQuickReply('Rekomendasikan pakaian untuk acara formal')">
+                            <i class="fas fa-robot"></i> Rekomendasi AI
+                        </button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('Barang sudah dikirim belum?')">
+                            <i class="fas fa-truck"></i> Status Kirim
+                        </button>
+                    </div>
+                    
+                    <!-- Input Area -->
+                    <div class="message-input-container">
+                        <div class="input-actions">
+                            <button class="action-btn" title="Lampirkan file" onclick="attachFile()">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                            <button class="action-btn" title="Kirim gambar" onclick="attachImage()">
+                                <i class="fas fa-image"></i>
+                            </button>
+                            <button class="action-btn" title="Kirim emoji" onclick="showEmojiPicker()">
+                                <i class="fas fa-smile"></i>
+                            </button>
+                        </div>
+                        
+                        <textarea class="message-input" 
+                                  id="messageInput" 
+                                  placeholder="Ketik pesan..." 
+                                  rows="1"
+                                  onkeypress="handleMessageKeypress(event)"></textarea>
+                        
+                        <button class="send-btn" id="sendButton" onclick="sendMessage()" disabled>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Notification -->
+    <div class="chat-notification" id="chatNotification" onclick="openChat()">
+        <i class="fas fa-comment-alt"></i>
+        <div>
+            <strong id="notifSender">Admin</strong>
+            <div id="notifMessage">Pesan baru</div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 PaduPakai. All rights reserved.</p>
+        <div style="margin-top: 10px; font-size: 0.9rem; color: #aaa;">
+            <i class="fab fa-whatsapp"></i> Admin: 0895-6210-54554 | 
+            <i class="fas fa-clock"></i> Buka: Senin-Jumat 09:00-17:00 WIB |
+            <i class="fas fa-robot"></i> AI Assistant: 24/7
+        </div>
+    </footer>
+
+    <script>
+        // Data Kontak
+        const contacts = [
+            {
+                id: 'ai-assistant',
+                name: 'AI Assistant',
+                avatar: 'ai',
+                status: '24/7 Tersedia',
+                online: true,
+                unread: 0,
+                lastMessage: 'Halo! Saya AI Assistant PaduPakai, ada yang bisa saya bantu?',
+                lastTime: 'Baru saja',
+                messages: [
+                    {
+                        id: 1,
+                        sender: 'ai-assistant',
+                        text: '👋 Halo! Saya AI Assistant PaduPakai',
+                        time: '10:00',
+                        type: 'received',
+                        ai: true
+                    },
+                    {
+                        id: 2,
+                        sender: 'ai-assistant',
+                        text: 'Saya siap membantu Anda dengan:',
+                        time: '10:00',
+                        type: 'received',
+                        ai: true
+                    },
+                    {
+                        id: 3,
+                        sender: 'ai-assistant',
+                        text: '• Informasi produk dan katalog\n• Status pesanan\n• Rekomendasi pakaian\n• Pertanyaan umum\n• Dan masih banyak lagi!',
+                        time: '10:00',
+                        type: 'received',
+                        ai: true
+                    },
+                    {
+                        id: 4,
+                        sender: 'ai-assistant',
+                        text: 'Silakan tanyakan apa yang Anda butuhkan!',
+                        time: '10:00',
+                        type: 'received',
+                        ai: true
+                    }
+                ]
+            },
+            {
+                id: 'admin-1',
+                name: 'Admin PaduPakai',
+                avatar: 'admin',
+                status: 'Customer Service',
+                online: true,
+                unread: 2,
+                lastMessage: 'Terima kasih sudah menghubungi kami',
+                lastTime: '13:45',
+                messages: [
+                    {
+                        id: 1,
+                        sender: 'admin-1',
+                        text: 'Halo! Selamat datang di PaduPakai',
+                        time: '13:30',
+                        type: 'received'
+                    },
+                    {
+                        id: 2,
+                        sender: 'admin-1',
+                        text: 'Ada yang bisa saya bantu?',
+                        time: '13:31',
+                        type: 'received'
+                    }
+                ]
+            },
+            {
+                id: 'support-1',
+                name: 'Support Teknis',
+                avatar: 'support',
+                status: 'Teknisi',
+                online: false,
+                unread: 0,
+                lastMessage: 'Masalah teknis akan kami perbaiki',
+                lastTime: 'Kemarin',
+                messages: []
+            }
+        ];
+
+        // State Aplikasi
+        let currentChat = null;
+        let typingTimeout = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadContacts();
+            setupEventListeners();
+            
+            // Check if there's a saved chat
+            const savedChat = localStorage.getItem('currentChat');
+            if (savedChat) {
+                selectContact(savedChat);
+            }
+        });
+
+        // Load Contacts to Sidebar
+        function loadContacts() {
+            const contactList = document.getElementById('contactList');
+            contactList.innerHTML = '';
+            
+            contacts.forEach(contact => {
+                const contactItem = document.createElement('div');
+                contactItem.className = 'contact-item';
+                contactItem.dataset.id = contact.id;
+                contactItem.onclick = () => selectContact(contact.id);
+                
+                // Set avatar color based on type
+                let avatarClass = 'contact-avatar ';
+                switch(contact.avatar) {
+                    case 'ai': avatarClass += 'avatar-ai'; break;
+                    case 'admin': avatarClass += 'avatar-admin'; break;
+                    case 'support': avatarClass += 'avatar-support'; break;
+                }
+                
+                // Get initials for avatar
+                const initials = contact.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+                
+                contactItem.innerHTML = `
+                    <div class="${avatarClass}">${initials}</div>
+                    <div class="contact-info">
+                        <div class="contact-name">${contact.name}</div>
+                        <div class="contact-last-msg">${contact.lastMessage}</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+                        <div class="contact-time">${contact.lastTime}</div>
+                        ${contact.unread > 0 ? `<div class="unread-badge">${contact.unread}</div>` : ''}
+                    </div>
+                `;
+                
+                contactList.appendChild(contactItem);
+            });
+            
+            // Update chat count in nav
+            const totalUnread = contacts.reduce((sum, contact) => sum + contact.unread, 0);
+            document.getElementById('chat-count').textContent = totalUnread;
+        }
+
+        // Select Contact
+        function selectContact(contactId) {
+            const contact = contacts.find(c => c.id === contactId);
+            if (!contact) return;
+            
+            currentChat = contact;
+            
+            // Update UI
+            document.getElementById('noChatSelected').style.display = 'none';
+            document.getElementById('chatHeader').style.display = 'flex';
+            document.getElementById('chatMessages').style.display = 'flex';
+            document.getElementById('chatInputArea').style.display = 'block';
+            
+            // Update recipient info
+            document.getElementById('recipientName').textContent = contact.name;
+            document.getElementById('recipientStatus').textContent = contact.status;
+            
+            // Set avatar
+            const avatar = document.getElementById('recipientAvatar');
+            const initials = contact.name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+            avatar.className = 'contact-avatar';
+            switch(contact.avatar) {
+                case 'ai': 
+                    avatar.classList.add('avatar-ai');
+                    document.getElementById('recipientStatus').innerHTML = `<span style="color: #10a37f;">• AI Assistant 24/7</span>`;
+                    break;
+                case 'admin': 
+                    avatar.classList.add('avatar-admin');
+                    document.getElementById('recipientOnline').style.display = contact.online ? 'inline' : 'none';
+                    break;
+                case 'support': 
+                    avatar.classList.add('avatar-support');
+                    break;
+            }
+            avatar.textContent = initials;
+            
+            // Load messages
+            loadMessages(contact.messages);
+            
+            // Update active contact in sidebar
+            document.querySelectorAll('.contact-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.id === contactId) {
+                    item.classList.add('active');
+                    
+                    // Reset unread count
+                    const contactIndex = contacts.findIndex(c => c.id === contactId);
+                    if (contacts[contactIndex].unread > 0) {
+                        contacts[contactIndex].unread = 0;
+                        loadContacts();
+                    }
+                }
+            });
+            
+            // Save to localStorage
+            localStorage.setItem('currentChat', contactId);
+            
+            // Focus on input
+            setTimeout(() => {
+                document.getElementById('messageInput').focus();
+            }, 100);
+        }
+
+        // Load Messages
+        function loadMessages(messages) {
+            const messagesDiv = document.getElementById('chatMessages');
+            messagesDiv.innerHTML = '';
+            
+            if (messages.length === 0) {
+                messagesDiv.innerHTML = `
+                    <div class="message-system">
+                        <i class="fas fa-info-circle"></i> Belum ada pesan di percakapan ini. Mulailah obrolan!
+                    </div>
+                `;
+                return;
+            }
+            
+            messages.forEach(msg => {
+                addMessageToUI(msg.text, msg.type, msg.sender === 'ai-assistant' ? 'AI Assistant' : msg.sender, msg.time, msg.ai);
+            });
+            
+            // Scroll to bottom
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Send Message
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            
+            if (!text || !currentChat) return;
+            
+            // Add user message
+            const userMessage = {
+                id: Date.now(),
+                sender: 'user',
+                text: text,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                type: 'sent'
+            };
+            
+            currentChat.messages.push(userMessage);
+            addMessageToUI(text, 'sent', 'Anda');
+            
+            // Update contact last message
+            currentChat.lastMessage = text;
+            currentChat.lastTime = 'Baru saja';
+            
+            // Clear input
+            input.value = '';
+            updateSendButtonState();
+            
+            // Auto-resize textarea
+            input.style.height = 'auto';
+            input.style.height = (input.scrollHeight) + 'px';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Simulate AI/human response
+            setTimeout(() => {
+                // Remove typing indicator
+                hideTypingIndicator();
+                
+                if (currentChat.id === 'ai-assistant') {
+                    // AI response
+                    const aiResponse = generateAIResponse(text);
+                    const aiMessage = {
+                        id: Date.now() + 1,
+                        sender: 'ai-assistant',
+                        text: aiResponse,
+                        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                        type: 'received',
+                        ai: true
+                    };
+                    
+                    currentChat.messages.push(aiMessage);
+                    addMessageToUI(aiResponse, 'received', 'AI Assistant', aiMessage.time, true);
+                } else {
+                    // Human/admin response
+                    const responses = [
+                        "Terima kasih atas pesan Anda. Ada yang bisa saya bantu?",
+                        "Pesan Anda sudah kami terima. Admin akan membalas segera.",
+                        "Untuk informasi pesanan, bisa berikan kode pesanan Anda?",
+                        "Kami sedang memproses pertanyaan Anda. Mohon tunggu sebentar.",
+                        "Apakah ada hal lain yang bisa saya bantu?"
+                    ];
+                    
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    const adminMessage = {
+                        id: Date.now() + 1,
+                        sender: currentChat.id,
+                        text: randomResponse,
+                        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                        type: 'received'
+                    };
+                    
+                    currentChat.messages.push(adminMessage);
+                    addMessageToUI(randomResponse, 'received', currentChat.name, adminMessage.time);
+                }
+                
+                // Update contacts list
+                loadContacts();
+                
+            }, currentChat.id === 'ai-assistant' ? 1000 : 2000);
+        }
+
+        // Generate AI Response
+        function generateAIResponse(userMessage) {
+            const lowerMsg = userMessage.toLowerCase();
+            
+            // Product inquiries
+            if (lowerMsg.includes('produk') || lowerMsg.includes('barang') || lowerMsg.includes('item')) {
+                return "Kami memiliki berbagai produk fashion berkualitas. Untuk melihat katalog lengkap, silakan kunjungi halaman Katalog atau gunakan fitur pencarian. Apakah ada jenis produk tertentu yang Anda cari?";
+            }
+            
+            // Order inquiries
+            if (lowerMsg.includes('pesanan') || lowerMsg.includes('order') || lowerMsg.includes('pemesanan')) {
+                return "Untuk mengecek status pesanan, silakan gunakan fitur Tracking di website kami atau berikan kode pesanan Anda. Untuk kode pesanan, biasanya formatnya PP-XXXXXX.";
+            }
+            
+            // Price inquiries
+            if (lowerMsg.includes('harga') || lowerMsg.includes('price') || lowerMsg.includes('berapa')) {
+                return "Harga produk bervariasi tergantung jenis dan kualitas. Silakan cek detail harga di halaman produk masing-masing. Kami juga sering ada promo menarik!";
+            }
+            
+            // Recommendation
+            if (lowerMsg.includes('rekomendasi') || lowerMsg.includes('saran') || lowerMsg.includes('formal') || lowerMsg.includes('casual')) {
+                return "Untuk acara formal, saya rekomendasikan kemeja dengan blazer atau dress elegan. Untuk casual, kaos dan jeans bisa jadi pilihan. Mau untuk acara apa? Saya bisa berikan rekomendasi lebih spesifik!";
+            }
+            
+            // Promo inquiries
+            if (lowerMsg.includes('promo') || lowerMsg.includes('diskon') || lowerMsg.includes('sale')) {
+                return "Saat ini ada promo akhir musim dengan diskon hingga 50%! Cek halaman Katalog untuk produk promo. Juga ada paket bundling dengan harga spesial.";
+            }
+            
+            // Size inquiries
+            if (lowerMsg.includes('ukuran') || lowerMsg.includes('size') || lowerMsg.includes('pas')) {
+                return "Kami memiliki size guide yang bisa Anda cek di detail produk. Ukuran kami sesuai standar Indonesia. Jika ragu, bisa konsultasi dengan admin untuk ukuran yang tepat.";
+            }
+            
+            // Shipping inquiries
+            if (lowerMsg.includes('kirim') || lowerMsg.includes('pengiriman') || lowerMsg.includes('ongkir') || lowerMsg.includes('shipping')) {
+                return "Kami bekerjasama dengan JNE, J&T, dan SiCepat. Estimasi pengiriman 2-5 hari kerja. Gratis ongkir untuk pembelian di atas Rp 300.000!";
+            }
+            
+            // General greeting
+            if (lowerMsg.includes('halo') || lowerMsg.includes('hai') || lowerMsg.includes('hello') || lowerMsg.includes('hi')) {
+                return "Halo! Senang bisa membantu Anda. Ada yang bisa saya bantu hari ini?";
+            }
+            
+            // Default response
+            const responses = [
+                "Saya memahami pertanyaan Anda. Untuk informasi lebih detail, bisa Anda jelaskan lebih spesifik?",
+                "Untuk pertanyaan tersebut, saya sarankan menghubungi admin langsung untuk penanganan lebih lanjut.",
+                "Saya catat pertanyaan Anda. Tim kami akan segera merespons.",
+                "Apakah ada hal lain yang bisa saya bantu?",
+                "Terima kasih sudah menghubungi PaduPakai. Kami selalu siap membantu!"
+            ];
+            
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        // Add Message to UI
+        function addMessageToUI(text, type, sender = null, time = null, isAI = false) {
+            const messagesDiv = document.getElementById('chatMessages');
+            
+            // Remove "no messages" indicator if present
+            const systemMsg = messagesDiv.querySelector('.message-system');
+            if (systemMsg && systemMsg.textContent.includes('Belum ada pesan')) {
+                systemMsg.remove();
+            }
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type === 'sent' ? 'message-sent' : 'message-received'} ${isAI ? 'ai-message' : ''}`;
+            
+            const now = new Date();
+            const messageTime = time || now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            
+            let messageContent = text.replace(/\n/g, '<br>');
+            
+            if (sender) {
+                messageDiv.innerHTML = `
+                    <div class="message-sender">
+                        ${type === 'received' ? `<i class="${isAI ? 'fas fa-robot' : 'fas fa-user'}"></i>` : ''}
+                        ${sender}
+                    </div>
+                    <div class="message-content">${messageContent}</div>
+                    <div class="message-time">${messageTime}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-content">${messageContent}</div>
+                    <div class="message-time">${messageTime}</div>
+                `;
+            }
+            
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Quick Reply
+        function sendQuickReply(text) {
+            document.getElementById('messageInput').value = text;
+            sendMessage();
+        }
+
+        // Show Typing Indicator
+        function showTypingIndicator() {
+            const messagesDiv = document.getElementById('chatMessages');
+            
+            // Remove existing typing indicator
+            hideTypingIndicator();
+            
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            
+            const senderName = currentChat.id === 'ai-assistant' ? 'AI Assistant' : currentChat.name;
+            
+            typingDiv.innerHTML = `
+                <span>${senderName} sedang mengetik</span>
+                <div class="typing-dots ${currentChat.id === 'ai-assistant' ? 'ai-typing' : ''}">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            `;
+            
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Hide Typing Indicator
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        // Handle Message Keypress
+        function handleMessageKeypress(e) {
+            updateSendButtonState();
+            
+            // Auto-resize textarea
+            const input = e.target;
+            input.style.height = 'auto';
+            input.style.height = (input.scrollHeight) + 'px';
+            
+            // Send on Enter (without Shift)
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Update Send Button State
+        function updateSendButtonState() {
+            const input = document.getElementById('messageInput');
+            const button = document.getElementById('sendButton');
+            button.disabled = !input.value.trim();
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            const input = document.getElementById('messageInput');
+            
+            input.addEventListener('input', updateSendButtonState);
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // Search contacts
+            const searchInput = document.getElementById('searchContacts');
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const contactItems = document.querySelectorAll('.contact-item');
+                
+                contactItems.forEach(item => {
+                    const contactName = item.querySelector('.contact-name').textContent.toLowerCase();
+                    item.style.display = contactName.includes(searchTerm) ? 'flex' : 'none';
+                });
+            });
+        }
+
+        // Simulate New Message (for demo)
+        function simulateNewMessage() {
+            if (!currentChat || Math.random() > 0.3) return;
+            
+            const responses = [
+                "Ada pertanyaan lain?",
+                "Apakah informasi yang diberikan sudah jelas?",
+                "Kami punya promo baru nih!",
+                "Jangan lupa cek koleksi terbaru kami"
+            ];
+            
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            
+            // Add to contact's messages
+            const contactIndex = contacts.findIndex(c => c.id === currentChat.id);
+            if (contactIndex !== -1) {
+                const newMessage = {
+                    id: Date.now(),
+                    sender: currentChat.id,
+                    text: randomResponse,
+                    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                    type: 'received'
+                };
+                
+                contacts[contactIndex].messages.push(newMessage);
+                contacts[contactIndex].lastMessage = randomResponse;
+                contacts[contactIndex].lastTime = 'Baru saja';
+                
+                // If this contact is not currently active, increment unread
+                if (currentChat.id !== contacts[contactIndex].id) {
+                    contacts[contactIndex].unread++;
+                    
+                    // Show notification
+                    showNotification(contacts[contactIndex].name, randomResponse);
+                }
+                
+                loadContacts();
+                
+                // If this is the active chat, show the message
+                if (currentChat.id === contacts[contactIndex].id) {
+                    addMessageToUI(randomResponse, 'received', currentChat.name, newMessage.time);
+                }
+            }
+        }
+
+        // Show Notification
+        function showNotification(sender, message) {
+            const notification = document.getElementById('chatNotification');
+            document.getElementById('notifSender').textContent = sender;
+            document.getElementById('notifMessage').textContent = message;
+            
+            notification.style.display = 'flex';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+
+        // Open Chat from Notification
+        function openChat() {
+            const notification = document.getElementById('chatNotification');
+            notification.style.display = 'none';
+            
+            // If there's a current chat, just show it
+            if (currentChat) {
+                selectContact(currentChat.id);
+            }
+        }
+
+        // Demo: Simulate occasional messages
+        setInterval(simulateNewMessage, 30000); // Every 30 seconds
+
+        // Attach File (placeholder)
+        function attachFile() {
+            alert('Fitur lampiran file akan segera tersedia!');
+        }
+
+        // Attach Image (placeholder)
+        function attachImage() {
+            alert('Fitur lampiran gambar akan segera tersedia!');
+        }
+
+        // Show Emoji Picker (placeholder)
+        function showEmojiPicker() {
+            alert('Fitur emoji picker akan segera tersedia!');
+        }
+    </script>
+</body>
+</html>

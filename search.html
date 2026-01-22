@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cari Produk - PaduPakai</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="global.js"></script>
+    <style>
+        .search-page {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 2rem;
+        }
+        
+        .search-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #e74c3c;
+        }
+        
+        .search-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        
+        .search-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .results-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .results-count {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .results-count strong {
+            color: #e74c3c;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .no-results i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+        
+        .search-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+        
+        .suggestion-tag {
+            background: #f0f0f0;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .suggestion-tag:hover {
+            background: #e74c3c;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+ <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="LOGO.png" alt="Logo PaduPakai" class="logo-img">
+                <span>PaduPakai</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="catalog.html" class="nav-link">Katalog</a>
+                <a href="mixmatch.html" class="nav-link">Mix & Match</a>
+                <a href="tracking.html" class="nav-link">Tracking</a>
+                <a href="chat.html" class="nav-link">Chat</a>
+                <a href="my-orders.html" class="nav-link">Pesanan</a>
+            </div>
+            
+            <div class="nav-icons">
+                <a href="search.html" class="icon-link">
+                    <i class="fas fa-search"></i>
+                </a>
+                <a href="favorites.html" class="icon-link">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="favorite-count">0</span>
+                </a>
+                <a href="cart.html" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+                <a href="chat.html" class="icon-link">
+                    <i class="fas fa-comments"></i>
+                    <span class="badge" id="chat-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="search-page">
+        <div class="search-header">
+            <h1>Cari Produk Impianmu</h1>
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" 
+                       placeholder="Cari nama produk, kategori, atau deskripsi...">
+                <button class="search-btn" id="searchButton">
+                    <i class="fas fa-search"></i> Cari
+                </button>
+            </div>
+            
+            <div class="search-suggestions">
+                <div class="suggestion-tag" onclick="searchByKeyword('Kemeja')">Kemeja</div>
+                <div class="suggestion-tag" onclick="searchByKeyword('Sweater')">Sweater</div>
+                <div class="suggestion-tag" onclick="searchByKeyword('Celana')">Celana</div>
+                <div class="suggestion-tag" onclick="searchByKeyword('Sepatu')">Sepatu</div>
+                <div class="suggestion-tag" onclick="searchByKeyword('Wanita')">Wanita</div>
+                <div class="suggestion-tag" onclick="searchByKeyword('Pria')">Pria</div>
+                <div class="suggestion-tag" onclick="searchByKeyword('Anak')">Anak</div>
+                <div class="suggestion-tag" onclick="searchByKeyword('Bayi')">Bayi</div>
+            </div>
+        </div>
+        
+        <div class="results-info">
+            <h2 id="resultsTitle">Hasil Pencarian</h2>
+            <div class="results-count">
+                Menampilkan <strong id="resultsCount">0</strong> produk
+            </div>
+        </div>
+        
+        <div class="products-grid" id="search-results">
+            <!-- Hasil pencarian akan di-load via JavaScript -->
+        </div>
+    </div>
+
+    <footer> 
+    <p>&copy; 2026 PaduPakai. All rights reserved.</p>
+    <div style="margin-top: 10px; font-size: 0.9rem; color: #aaa;">
+        <i class="fab fa-whatsapp"></i> Admin: 0895-6210-54554 | 
+        <i class="fas fa-clock"></i> Buka: Senin-Jumat 09:00-17:00 WIB
+    </div>
+    </footer>
+
+    <script>
+    // Variabel global
+    let allProducts = [];
+    let searchResults = [];
+    
+    // Load semua produk
+    function loadAllProducts() {
+        if (window.GLOBAL_PRODUCTS) {
+            // Gabungkan catalog dan bestSeller
+            const catalog = window.GLOBAL_PRODUCTS.catalog || [];
+            const bestSeller = window.GLOBAL_PRODUCTS.bestSeller || [];
+            
+            allProducts = [...catalog];
+            
+            // Tambahkan bestSeller yang belum ada
+            bestSeller.forEach(product => {
+                const exists = allProducts.some(p => p.id === product.id);
+                if (!exists) {
+                    allProducts.push(product);
+                }
+            });
+            
+            console.log('✅ All products loaded:', allProducts.length);
+        } else {
+            console.error('❌ GLOBAL_PRODUCTS not found!');
+            allProducts = [];
+        }
+    }
+    
+    // Fungsi pencarian
+    function searchProducts(keyword) {
+        if (!keyword.trim()) {
+            showSearchResults([]);
+            return;
+        }
+        
+        const searchTerm = keyword.toLowerCase().trim();
+        console.log('🔍 Searching for:', searchTerm);
+        
+        const results = allProducts.filter(product => {
+            // Cari di berbagai field
+            const searchFields = [
+                product.name,
+                product.category,
+                product.description,
+                ...(product.color || []),
+                ...(product.size || [])
+            ];
+            
+            return searchFields.some(field => 
+                field && field.toString().toLowerCase().includes(searchTerm)
+            );
+        });
+        
+        console.log('✅ Found', results.length, 'products');
+        showSearchResults(results);
+    }
+    
+    // Tampilkan hasil pencarian
+    function showSearchResults(results) {
+        searchResults = results;
+        const container = document.getElementById('search-results');
+        const countElement = document.getElementById('resultsCount');
+        const titleElement = document.getElementById('resultsTitle');
+        
+        countElement.textContent = results.length;
+        
+        if (results.length === 0) {
+            titleElement.textContent = 'Hasil Pencarian';
+            container.innerHTML = `
+                <div class="no-results">
+                    <i class="fas fa-search"></i>
+                    <h3>Produk tidak ditemukan</h3>
+                    <p>Coba kata kunci lain atau lihat saran di bawah</p>
+                </div>
+            `;
+            return;
+        }
+        
+        titleElement.textContent = `Hasil untuk "${document.getElementById('searchInput').value}"`;
+        container.innerHTML = '';
+        
+        results.forEach(product => {
+            const productCard = `
+                <div class="product-card" onclick="goToProductDetail(${product.id})">
+                    <img src="${product.image || 'https://via.placeholder.com/400x500/eee/666?text=Produk'}" 
+                         alt="${product.name}" 
+                         class="product-img"
+                         onerror="this.src='https://via.placeholder.com/400x500/eee/666?text=Gambar+Tidak+Tersedia'">
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-price">Rp ${product.price.toLocaleString()}</p>
+                        <span style="background: ${getCategoryColor(product.category)}; color: white; padding: 2px 10px; border-radius: 12px; font-size: 0.8rem;">
+                            ${product.category.toUpperCase()}
+                        </span>
+                        <div class="product-actions">
+                            <button class="btn-action btn-like" onclick="event.stopPropagation(); addToFavoritesGlobal(${product.id})">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <button class="btn-action btn-cart" onclick="event.stopPropagation(); addToCartGlobal(${product.id})">
+                                <i class="fas fa-shopping-cart"></i>
+                            </button>
+                            <button class="btn-action btn-buy" onclick="event.stopPropagation(); buyNowGlobal(${product.id})">
+                                Beli
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += productCard;
+        });
+    }
+    
+    // Helper untuk warna kategori
+    function getCategoryColor(category) {
+        const colors = {
+            'wanita': '#e74c3c',
+            'pria': '#3498db',
+            'anak': '#2ecc71',
+            'bayi': '#9b59b6',
+            'uncategorized': '#95a5a6'
+        };
+        return colors[category.toLowerCase()] || '#95a5a6';
+    }
+    
+    // Pencarian berdasarkan keyword (untuk tombol saran)
+    function searchByKeyword(keyword) {
+        document.getElementById('searchInput').value = keyword;
+        searchProducts(keyword);
+    }
+    
+    // Event listener untuk tombol pencarian
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load semua produk
+        loadAllProducts();
+        
+        // Setup tombol pencarian
+        const searchButton = document.getElementById('searchButton');
+        const searchInput = document.getElementById('searchInput');
+        
+        searchButton.addEventListener('click', function() {
+            const keyword = searchInput.value.trim();
+            searchProducts(keyword);
+        });
+        
+        // Enter key untuk pencarian
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchProducts(this.value);
+            }
+        });
+        
+        // Tampilkan semua produk saat pertama kali load
+        showSearchResults(allProducts);
+    });
+</script>

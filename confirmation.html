@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konfirmasi via WhatsApp - PaduPakai</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="global.js"></script>
+    <style>
+        .whatsapp-page {
+            max-width: 600px;
+            margin: 100px auto 50px;
+            padding: 0 2rem;
+            text-align: center;
+        }
+        
+        .whatsapp-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+        }
+        
+        .whatsapp-icon {
+            font-size: 5rem;
+            color: #25D366;
+            margin-bottom: 1.5rem;
+        }
+        
+        .order-info {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 2rem 0;
+            text-align: left;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .btn-whatsapp {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: #25D366;
+            color: white;
+            padding: 18px 35px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 1.5rem 0;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);
+        }
+        
+        .btn-whatsapp:hover {
+            background: #1da851;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+        }
+        
+        .instructions {
+            text-align: left;
+            background: #e8f4fc;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+            border-left: 4px solid #3498db;
+        }
+        
+        .bank-info {
+            background: #f0fff4;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+            border: 1px solid #c8e6c9;
+            text-align: left;
+        }
+        
+        .contact-box {
+            background: #fff8e1;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 1.5rem;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="LOGO.png" alt="Logo PaduPakai" class="logo-img">
+                <span>PaduPakai</span>
+            </a>
+            
+            <div class="nav-menu">
+                <a href="catalog.html" class="nav-link">Katalog</a>
+                <a href="mixmatch.html" class="nav-link">Mix & Match</a>
+                <a href="tracking.html" class="nav-link">Tracking</a>
+                <a href="chat.html" class="nav-link">Chat</a>
+                <a href="my-orders.html" class="nav-link">Pesanan</a>
+            </div>
+            
+            <div class="nav-icons">
+                <a href="search.html" class="icon-link">
+                    <i class="fas fa-search"></i>
+                </a>
+                <a href="favorites.html" class="icon-link">
+                    <i class="fas fa-heart"></i>
+                    <span class="badge" id="favorite-count">0</span>
+                </a>
+                <a href="cart.html" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+                <a href="chat.html" class="icon-link">
+                    <i class="fas fa-comments"></i>
+                    <span class="badge" id="chat-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="whatsapp-page">
+        <h1><i class="fab fa-whatsapp"></i> Konfirmasi via WhatsApp</h1>
+        <p>Langsung chat admin untuk konfirmasi pembayaran</p>
+        
+        <div class="whatsapp-card">
+            <div class="whatsapp-icon">
+                <i class="fab fa-whatsapp"></i>
+            </div>
+            
+            <h2>Konfirmasi Pembayaran</h2>
+            <p>Kirim bukti transfer via WhatsApp untuk mempercepat proses pesanan</p>
+            
+            <!-- Order Info -->
+            <div class="order-info" id="orderInfo">
+                <h3><i class="fas fa-receipt"></i> Informasi Pesanan</h3>
+                <div id="orderDetails">
+                    <!-- Will be filled by JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Bank Information -->
+            <div class="bank-info">
+                <h4><i class="fas fa-university"></i> Transfer ke Rekening:</h4>
+                <div style="background: white; padding: 1rem; border-radius: 8px; margin-top: 10px;">
+                    <p style="margin: 8px 0;">
+                        <strong>Bank:</strong> BCA (Bank Central Asia)
+                    </p>
+                    <p style="margin: 8px 0;">
+                        <strong>No. Rekening:</strong> 123-456-7890
+                    </p>
+                    <p style="margin: 8px 0;">
+                        <strong>Atas Nama:</strong> PADUPAKAI STORE
+                    </p>
+                </div>
+                <p style="color: #e74c3c; font-weight: bold; margin-top: 15px;">
+                    <i class="fas fa-exclamation-circle"></i> 
+                    Transfer sesuai total pesanan yang tercantum di atas
+                </p>
+            </div>
+            
+            <!-- WhatsApp Button -->
+            <a href="#" class="btn-whatsapp" id="whatsappBtn" target="_blank">
+                <i class="fab fa-whatsapp"></i> Chat Admin via WhatsApp
+            </a>
+            
+            <!-- Contact Info Box -->
+            <div class="contact-box">
+                <h4><i class="fas fa-headset"></i> Admin PaduPakai:</h4>
+                <p style="font-size: 1.3rem; font-weight: bold; color: #25D366; margin: 10px 0;">
+                    <i class="fab fa-whatsapp"></i> 0895-6210-54554
+                </p>
+                <p style="color: #666; font-size: 0.9rem;">
+                    Klik tombol di atas untuk langsung chat dengan format pesanan yang sudah disiapkan
+                </p>
+            </div>
+            
+            <!-- Instructions -->
+            <div class="instructions">
+                <h4><i class="fas fa-list-ol"></i> Langkah Konfirmasi:</h4>
+                <ol>
+                    <li><strong>Transfer</strong> ke rekening BCA di atas</li>
+                    <li><strong>Screenshot/foto</strong> bukti transfer</li>
+                    <li><strong>Klik tombol WhatsApp</strong> hijau di atas</li>
+                    <li><strong>Kirim bukti transfer</strong> di chat WhatsApp</li>
+                    <li><strong>Tunggu konfirmasi</strong> dari admin (1x24 jam)</li>
+                </ol>
+            </div>
+            
+            <!-- Important Notes -->
+            <div style="margin-top: 2rem; padding: 1rem; background: #ffebee; border-radius: 8px; border-left: 4px solid #e74c3c;">
+                <h4 style="color: #c0392b; margin-bottom: 10px;">
+                    <i class="fas fa-exclamation-triangle"></i> Catatan Penting:
+                </h4>
+                <ul style="text-align: left; color: #7d6608;">
+                    <li>Pesanan akan diproses setelah pembayaran dikonfirmasi</li>
+                    <li>Simpan kode pesanan untuk pengecekan status</li>
+                    <li>Hubungi admin jika tidak ada respon dalam 24 jam</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+            <a href="catalog.html" class="btn-hero">
+                <i class="fas fa-arrow-left"></i> Kembali Belanja
+            </a>
+            <a href="index.html" class="btn-hero" style="background: #333;">
+                <i class="fas fa-home"></i> Beranda
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 PaduPakai. All rights reserved.</p>
+        <div style="margin-top: 10px; font-size: 0.9rem; color: #aaa;">
+            <i class="fab fa-whatsapp"></i> Admin: 0895-6210-54554 | 
+            <i class="fas fa-clock"></i> Buka: Senin-Jumat 09:00-17:00 WIB
+        </div>
+    </footer>
+
+    <script>
+        // WhatsApp Admin Number - TELAH DIUPDATE
+        const WHATSAPP_ADMIN = '62895621054554'; // Format internasional
+        
+        // Load order data from localStorage
+        function loadOrderData() {
+            try {
+                const lastOrder = JSON.parse(localStorage.getItem('lastOrder'));
+                const urlParams = new URLSearchParams(window.location.search);
+                const orderCode = urlParams.get('order');
+                const total = urlParams.get('total');
+                
+                let orderData = lastOrder;
+                
+                // If no localStorage data, use URL params
+                if (!orderData && orderCode) {
+                    orderData = {
+                        orderCode: orderCode,
+                        total: total ? parseInt(total) : 0,
+                        customer: { fullname: 'Pelanggan' },
+                        items: []
+                    };
+                }
+                
+                if (orderData) {
+                    displayOrderDetails(orderData);
+                    setupWhatsAppButton(orderData);
+                } else {
+                    showError('Data pesanan tidak ditemukan');
+                }
+                
+            } catch (error) {
+                console.error('Error loading order:', error);
+                showError('Gagal memuat data pesanan');
+            }
+        }
+        
+        // Display order details
+        function displayOrderDetails(order) {
+            const container = document.getElementById('orderDetails');
+            
+            let itemsHTML = '';
+            let subtotal = 0;
+            
+            if (order.items && order.items.length > 0) {
+                order.items.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    subtotal += itemTotal;
+                    
+                    itemsHTML += `
+                        <div class="info-row">
+                            <span>${item.name} x${item.quantity}</span>
+                            <span>Rp ${itemTotal.toLocaleString()}</span>
+                        </div>
+                    `;
+                });
+            }
+            
+            const total = order.total || subtotal + (order.shippingCost || 15000);
+            
+            container.innerHTML = `
+                <div class="info-row">
+                    <span>Kode Pesanan:</span>
+                    <span style="color: #e74c3c; font-weight: bold; font-size: 1.1rem;">
+                        ${order.orderCode || 'N/A'}
+                    </span>
+                </div>
+                ${itemsHTML}
+                <div class="info-row">
+                    <span>Nama Pemesan:</span>
+                    <span>${order.customer?.fullname || 'N/A'}</span>
+                </div>
+                <div class="info-row">
+                    <span>No. Telepon:</span>
+                    <span>${order.customer?.phone || 'N/A'}</span>
+                </div>
+                <div class="info-row" style="background: #fff0f0; padding: 12px; border-radius: 5px; margin-top: 10px;">
+                    <span><strong>Total Pembayaran:</strong></span>
+                    <span style="color: #e74c3c; font-weight: bold; font-size: 1.3rem;">
+                        Rp ${total.toLocaleString()}
+                    </span>
+                </div>
+            `;
+        }
+        
+        // Setup WhatsApp button with pre-filled message
+        function setupWhatsAppButton(order) {
+            // Build WhatsApp message
+            const message = `Halo Admin PaduPakai, saya ingin konfirmasi pembayaran dengan detail berikut:%0A%0A` +
+                          `*KODE PESANAN:* ${order.orderCode || 'N/A'}%0A` +
+                          `*NAMA:* ${order.customer?.fullname || 'Pelanggan'}%0A` +
+                          `*NO. HP:* ${order.customer?.phone || 'N/A'}%0A` +
+                          `*TOTAL:* Rp ${order.total?.toLocaleString() || '0'}%0A` +
+                          `*ALAMAT:* ${order.customer?.address || 'N/A'}%0A%0A` +
+                          `Bukti transfer akan saya kirim di chat ini. Terima kasih!`;
+            
+            const whatsappURL = `https://wa.me/${WHATSAPP_ADMIN}?text=${message}`;
+            
+            // Set button href
+            const whatsappBtn = document.getElementById('whatsappBtn');
+            whatsappBtn.href = whatsappURL;
+            
+            // Add click handler
+            whatsappBtn.addEventListener('click', function() {
+                // Save confirmation attempt
+                localStorage.setItem('lastConfirmationAttempt', new Date().toISOString());
+                localStorage.setItem('lastConfirmationOrder', order.orderCode || '');
+                console.log('WhatsApp confirmation for:', order.orderCode);
+            });
+        }
+        
+        // Show error state
+        function showError(message) {
+            document.getElementById('orderInfo').innerHTML = `
+                <div style="text-align: center; padding: 2rem; color: #666;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #e74c3c; margin-bottom: 1rem;"></i>
+                    <h3>${message}</h3>
+                    <p>Silakan hubungi admin WhatsApp: 0895-6210-54554</p>
+                    <a href="https://wa.me/62895621054554" target="_blank" class="btn-whatsapp" style="margin-top: 1rem;">
+                        <i class="fab fa-whatsapp"></i> Chat Admin
+                    </a>
+                </div>
+            `;
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('WhatsApp confirmation page loaded');
+            console.log('Admin WhatsApp:', WHATSAPP_ADMIN);
+            
+            loadOrderData();
+            
+            // Update counters
+            if (typeof updateAllCounters === 'function') {
+                updateAllCounters();
+            }
+        });
+    </script>
+</body>
+</html>
